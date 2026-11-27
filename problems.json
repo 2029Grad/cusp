@@ -1,0 +1,177 @@
+[
+ {
+  "id": "2005-12B-1",
+  "test": "2005 AMC 12B",
+  "number": 1,
+  "difficulty": 1.0,
+  "url": "https://artofproblemsolving.com/wiki/index.php/2005_AMC_12B_Problems#Problem_1"
+ },
+ {
+  "id": "2012-10A-2",
+  "test": "2012 AMC 10A",
+  "number": 2,
+  "difficulty": 1.17,
+  "url": "https://artofproblemsolving.com/wiki/index.php/2012_AMC_10A_Problems#Problem_2"
+ },
+ {
+  "id": "2018-10A-3",
+  "test": "2018 AMC 10A",
+  "number": 3,
+  "difficulty": 1.33,
+  "url": "https://artofproblemsolving.com/wiki/index.php/2018_AMC_10A_Problems#Problem_3"
+ },
+ {
+  "id": "2018-10B-4",
+  "test": "2018 AMC 10B",
+  "number": 4,
+  "difficulty": 1.5,
+  "url": "https://artofproblemsolving.com/wiki/index.php/2018_AMC_10B_Problems#Problem_4"
+ },
+ {
+  "id": "2021Fall-12A-5",
+  "test": "2021 Fall AMC 12A",
+  "number": 5,
+  "difficulty": 1.67,
+  "url": "https://artofproblemsolving.com/wiki/index.php/2021_Fall_AMC_12A_Problems#Problem_5"
+ },
+ {
+  "id": "2005-10B-6",
+  "test": "2005 AMC 10B",
+  "number": 6,
+  "difficulty": 1.83,
+  "url": "https://artofproblemsolving.com/wiki/index.php/2005_AMC_10B_Problems#Problem_6"
+ },
+ {
+  "id": "2009-10A-7",
+  "test": "2009 AMC 10A",
+  "number": 7,
+  "difficulty": 2.0,
+  "url": "https://artofproblemsolving.com/wiki/index.php/2009_AMC_10A_Problems#Problem_7"
+ },
+ {
+  "id": "2021-10A-8",
+  "test": "2021 AMC 10A",
+  "number": 8,
+  "difficulty": 2.17,
+  "url": "https://artofproblemsolving.com/wiki/index.php/2021_AMC_10A_Problems#Problem_8"
+ },
+ {
+  "id": "2021-12B-9",
+  "test": "2021 AMC 12B",
+  "number": 9,
+  "difficulty": 2.33,
+  "url": "https://artofproblemsolving.com/wiki/index.php/2021_AMC_12B_Problems#Problem_9"
+ },
+ {
+  "id": "2019-12B-10",
+  "test": "2019 AMC 12B",
+  "number": 10,
+  "difficulty": 2.5,
+  "url": "https://artofproblemsolving.com/wiki/index.php/2019_AMC_12B_Problems#Problem_10"
+ },
+ {
+  "id": "2015-10B-11",
+  "test": "2015 AMC 10B",
+  "number": 11,
+  "difficulty": 2.67,
+  "url": "https://artofproblemsolving.com/wiki/index.php/2015_AMC_10B_Problems#Problem_11"
+ },
+ {
+  "id": "2020-10B-12",
+  "test": "2020 AMC 10B",
+  "number": 12,
+  "difficulty": 2.83,
+  "url": "https://artofproblemsolving.com/wiki/index.php/2020_AMC_10B_Problems#Problem_12"
+ },
+ {
+  "id": "2019-12A-13",
+  "test": "2019 AMC 12A",
+  "number": 13,
+  "difficulty": 3.0,
+  "url": "https://artofproblemsolving.com/wiki/index.php/2019_AMC_12A_Problems#Problem_13"
+ },
+ {
+  "id": "2024-10B-14",
+  "test": "2024 AMC 10B",
+  "number": 14,
+  "difficulty": 3.17,
+  "url": "https://artofproblemsolving.com/wiki/index.php/2024_AMC_10B_Problems#Problem_14"
+ },
+ {
+  "id": "2025-12B-15",
+  "test": "2025 AMC 12B",
+  "number": 15,
+  "difficulty": 3.33,
+  "url": "https://artofproblemsolving.com/wiki/index.php/2025_AMC_12B_Problems#Problem_15"
+ },
+ {
+  "id": "2025-12A-16",
+  "test": "2025 AMC 12A",
+  "number": 16,
+  "difficulty": 3.5,
+  "url": "https://artofproblemsolving.com/wiki/index.php/2025_AMC_12A_Problems#Problem_16"
+ },
+ {
+  "id": "2017-12A-17",
+  "test": "2017 AMC 12A",
+  "number": 17,
+  "difficulty": 3.67,
+  "url": "https://artofproblemsolving.com/wiki/index.php/2017_AMC_12A_Problems#Problem_17"
+ },
+ {
+  "id": "2025-10A-18",
+  "test": "2025 AMC 10A",
+  "number": 18,
+  "difficulty": 3.83,
+  "url": "https://artofproblemsolving.com/wiki/index.php/2025_AMC_10A_Problems#Problem_18"
+ },
+ {
+  "id": "2025-12A-19",
+  "test": "2025 AMC 12A",
+  "number": 19,
+  "difficulty": 4.0,
+  "url": "https://artofproblemsolving.com/wiki/index.php/2025_AMC_12A_Problems#Problem_19"
+ },
+ {
+  "id": "2020-12B-20",
+  "test": "2020 AMC 12B",
+  "number": 20,
+  "difficulty": 4.17,
+  "url": "https://artofproblemsolving.com/wiki/index.php/2020_AMC_12B_Problems#Problem_20"
+ },
+ {
+  "id": "2016-10A-21",
+  "test": "2016 AMC 10A",
+  "number": 21,
+  "difficulty": 4.33,
+  "url": "https://artofproblemsolving.com/wiki/index.php/2016_AMC_10A_Problems#Problem_21"
+ },
+ {
+  "id": "2009-12A-22",
+  "test": "2009 AMC 12A",
+  "number": 22,
+  "difficulty": 4.5,
+  "url": "https://artofproblemsolving.com/wiki/index.php/2009_AMC_12A_Problems#Problem_22"
+ },
+ {
+  "id": "2002-10A-23",
+  "test": "2002 AMC 10A",
+  "number": 23,
+  "difficulty": 4.67,
+  "url": "https://artofproblemsolving.com/wiki/index.php/2002_AMC_10A_Problems#Problem_23"
+ },
+ {
+  "id": "2021-12A-24",
+  "test": "2021 AMC 12A",
+  "number": 24,
+  "difficulty": 4.83,
+  "url": "https://artofproblemsolving.com/wiki/index.php/2021_AMC_12A_Problems#Problem_24"
+ },
+ {
+  "id": "2004-12A-25",
+  "test": "2004 AMC 12A",
+  "number": 25,
+  "difficulty": 5.0,
+  "url": "https://artofproblemsolving.com/wiki/index.php/2004_AMC_12A_Problems#Problem_25"
+ }
+]
