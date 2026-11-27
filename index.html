@@ -57,6 +57,12 @@
   <div class="card" id="notice"></div>
 
   <div class="card">
+    <h2>Next problem</h2>
+    <button class="primary" id="suggest">Suggest next problem</button>
+    <p id="suggestion" style="margin:0.9rem 0 0"></p>
+  </div>
+
+  <div class="card">
     <h2>Log an attempt</h2>
 
     <div class="field">
@@ -76,7 +82,7 @@
     <div class="grid">
       <div class="field">
         <label for="minutes">Minutes spent</label>
-        <input type="number" id="minutes" min="0" step="1" value="10">
+        <input type="number" id="minutes" min="0" step="1" placeholder="e.g. 8">
       </div>
       <div class="field">
         <label for="hints">Help used</label>
@@ -229,6 +235,100 @@ document.getElementById("problemLink").addEventListener("click", e => {
   const w = window.open(href, "amcProblem", "popup,width=780,height=200,left=100,top=100");
   if (w) e.preventDefault();                    // if the popup is blocked, a normal new tab opens instead
 });
+/// ---- Tool build 3/6: skill estimate + next-problem suggestion ----
+const GRID = Array.from({ length: 401 }, (_, i) => -4 + i * 0.02);
+const PRIOR_SD = 1.5;
+const HALF_LIFE_DAYS = 14;                       // older attempts count less, so the estimate follows your growth
+const HINT_CREDIT = { none: 1, small: 0.5, full: 0 };
+const TIME_WEIGHT = 0.3;                         // how much a slow solve is discounted (0 = ignore time, tune later)
+const bOf = p => p.difficulty - 3;               // difficulty 1..5  ->  b = -2..2
+const expectedMinutes = p => p.difficulty;       // 75 min / 25 problems = 3 min average; ratings 1..5 also average 3
+
+// Score for one attempt, from 0 (miss) to 1 (independent solve at or under the expected time)
+function scoreOf(a, p) {
+  if (!a.solved) return 0;
+  let s = 1;
+  if (a.minutes > 0) {                           // 0 / blank = time not recorded, so no speed adjustment
+    const slowness = Math.max(0, Math.log2(a.minutes / expectedMinutes(p)));
+    s = 1 - TIME_WEIGHT * slowness / (1 + slowness);  // on time = 1.0, 2x slower = 0.85, very slow -> 0.70
+  }
+  return s * (HINT_CREDIT[a.hints] ?? 0);
+}
+
+function estimateTheta(attempts, recency = true) {
+  const now = Date.now();
+  const rows = [];
+  for (const a of attempts) {
+    const p = byId[a.id];
+    if (!p) continue;
+    const days = Math.max(0, (now - new Date(a.time)) / 86400000);
+    rows.push({ b: bOf(p), y: scoreOf(a, p), w: recency ? Math.pow(0.5, days / HALF_LIFE_DAYS) : 1 });
+  }
+  let best = 0, bestLL = -Infinity;
+  for (const th of GRID) {
+    let ll = -0.5 * (th / PRIOR_SD) ** 2;        // weak prior keeps the estimate finite
+    for (const r of rows) {
+      const pr = 1 / (1 + Math.exp(-(th - r.b)));
+      ll += r.w * (r.y * Math.log(pr + 1e-12) + (1 - r.y) * Math.log(1 - pr + 1e-12));
+    }
+    if (ll > bestLL) { bestLL = ll; best = th; }
+  }
+  return best;
+}
+
+// Learning trend: skill estimated from the later half of attempts minus the earlier half
+function learningTrend(attempts) {
+  if (attempts.length < 10) return null;
+  const sorted = attempts.slice().sort((a, b) => new Date(a.time) - new Date(b.time));
+  const mid = Math.floor(sorted.length / 2);
+  return estimateTheta(sorted.slice(mid), false) - estimateTheta(sorted.slice(0, mid), false);
+}
+
+function suggestNext() {
+  const out = document.getElementById("suggestion");
+  out.innerHTML = "";
+  if (problems.length === 0) { out.textContent = "The problem list has not loaded yet."; return; }
+
+  const attempts = loadAttempts().filter(a => byId[a.id]);
+  const theta = estimateTheta(attempts);
+  const done = new Set(attempts.map(a => a.id));
+  const pool = problems.filter(p => !done.has(p.id));
+  if (pool.length === 0) {
+    out.textContent = "You have attempted all " + problems.length + " problems in the list.";
+    return;
+  }
+
+  // closest difficulty to the current skill estimate
+  const next = pool.reduce((best, p) =>
+    Math.abs(bOf(p) - theta) < Math.abs(bOf(best) - theta) ? p : best);
+
+  // preselect it in the form so it is ready to log
+  document.getElementById("problem").value = next.id;
+  updateLink();
+
+  const strong = document.createElement("strong");
+  strong.textContent = "#" + next.number + " \u2014 " + next.test;
+  const link = document.createElement("a");
+  link.href = next.url; link.target = "_blank"; link.rel = "noopener";
+  link.textContent = "Open on AoPS";
+  out.append("Estimated skill: " + theta.toFixed(2) + " (" + attempts.length + " attempts). Try ",
+             strong, ". ", link, ".");
+
+  const trend = learningTrend(attempts);
+  out.append(document.createElement("br"));
+  if (trend === null) {
+    out.append("Learning trend: needs at least 10 attempts.");
+  } else {
+    const label = trend > 0.3 ? "improving" : trend < -0.3 ? "dropping" : "steady";
+    out.append("Learning trend: " + label + " (" + (trend >= 0 ? "+" : "") + trend.toFixed(2) +
+               ", later half vs earlier half; rough).");
+  }
+  if (attempts.length < 5) {
+    out.append(document.createElement("br"));
+    out.append("Log a few more attempts for a better estimate.");
+  }
+}
+document.getElementById("suggest").addEventListener("click", suggestNext);
 document.getElementById("save").addEventListener("click", saveFromForm);
 document.getElementById("clearAll").addEventListener("click", clearAll);
 renderHistory();
