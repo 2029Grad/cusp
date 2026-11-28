@@ -1,338 +1,275 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AMC Adaptive Practice</title>
-  <style>
-    :root {
-      --bg: #f5f6f8; --card: #ffffff; --text: #1d2430; --muted: #6b7482;
-      --line: #e3e6eb; --accent: #2f5fd0; --accent-text: #ffffff; --danger: #c0392b;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #14171c; --card: #1d2229; --text: #e8ebf0; --muted: #96a0ae;
-        --line: #2f3641; --accent: #6c93ff; --accent-text: #0d1117; --danger: #ff7a6b;
-      }
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--text);
-           font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.5; }
-    main { max-width: 720px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
-    h1 { margin: 0 0 0.25rem; font-size: 1.5rem; }
-    h2 { margin: 0 0 0.9rem; font-size: 1.05rem; }
-    .sub { color: var(--muted); margin: 0 0 1.25rem; }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-            padding: 1.25rem; margin-bottom: 1rem; }
-    .field { margin-bottom: 1rem; }
-    .field > label, .field > .label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.3rem; }
-    select, input[type=number] { font: inherit; padding: 0.5rem 0.6rem; border-radius: 8px; width: 100%;
-             border: 1px solid var(--line); background: var(--card); color: var(--text); }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-    .seg { display: flex; gap: 0.5rem; }
-    .seg label { flex: 1; text-align: center; padding: 0.5rem; border: 1px solid var(--line);
-                 border-radius: 8px; cursor: pointer; }
-    .seg input { position: absolute; opacity: 0; pointer-events: none; }
-    .seg label:has(input:checked) { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
-    button { font: inherit; padding: 0.55rem 1.1rem; border-radius: 8px; cursor: pointer;
-             border: 1px solid var(--line); background: var(--card); color: var(--text); }
-    button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
-    button.link { border: none; background: none; padding: 0.2rem 0.4rem; color: var(--danger); }
-    a { color: var(--accent); }
-    .table-wrap { overflow-x: auto; }
-    table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
-    th, td { padding: 0.55rem 0.5rem; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
-    th { color: var(--muted); font-weight: 600; font-size: 0.85rem; }
-    .empty { color: var(--muted); padding: 0.75rem 0; }
-    .head { display: flex; justify-content: space-between; align-items: baseline; }
-    #notice { display: none; border-color: var(--danger); }
-    code { background: var(--bg); padding: 0.1rem 0.35rem; border-radius: 4px; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMC Adaptive Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600&family=STIX+Two+Text:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070708;--p:#0F0F11;--ln:#26262B;--tx:#F2F2F0;--mu:#8C8C94;--y:#FFD60A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 16px/24px "Public Sans",system-ui,sans-serif}
+.wrap{display:grid;grid-template-columns:320px minmax(0,720px);gap:0 64px;padding:48px 32px 96px;align-items:start}
+aside{position:sticky;top:48px}
+.brand{font-weight:600;margin-bottom:48px}
+.big{font:italic 400 112px/112px "STIX Two Text",Georgia,serif;color:var(--y);text-shadow:0 0 32px rgba(255,214,10,.3)}
+.lv{margin:8px 0 0;font-weight:600}
+.mu{color:var(--mu);font-size:14px;line-height:20px;margin:8px 0 0}
+.what{max-width:280px;margin:48px 0 16px}
+.steps{margin:0 0 24px;padding-left:20px;max-width:280px;color:var(--mu);font-size:14px;line-height:20px}
+.steps li{margin-bottom:8px}
+h2{font:600 24px/32px "STIX Two Text",Georgia,serif;margin:0 0 8px}
+section{padding:32px 0 48px;border-top:1px solid var(--ln)}
+section:first-child{border-top:0;padding-top:0}
+.cap{margin:0 0 16px;max-width:560px}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:16px}
+.plot{background:var(--p);border:1px solid var(--ln);border-radius:4px;padding:16px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.ax{stroke:var(--mu);stroke-width:1}
+.tk text{font:600 12px "Public Sans",sans-serif;fill:var(--mu);text-anchor:middle}
+.axt{font:400 12px "Public Sans",sans-serif;fill:var(--mu)}
+.dot{fill:var(--bg);stroke:var(--mu);stroke-width:1.5;cursor:pointer}
+.dot.ok{fill:var(--tx);stroke:var(--tx)}
+.dot.no{stroke:var(--tx);stroke-width:2;stroke-dasharray:3 2}
+.dot.nx{stroke:var(--tx);stroke-width:3}
+#skill{transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+#skill .ln{stroke:var(--y);stroke-width:4;filter:drop-shadow(0 0 6px rgba(255,214,10,.8))}
+#skill .bd{fill:rgba(255,214,10,.08)}
+#skill text{font:600 14px "Public Sans",sans-serif;fill:var(--y);text-anchor:middle}
+#ghost line{stroke:var(--mu);stroke-width:1.5;stroke-dasharray:4 4}
+#ghost text{font:400 12px "Public Sans",sans-serif;fill:var(--mu);text-anchor:middle}
+.leg{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:12px;font-size:14px;line-height:20px;color:var(--mu)}
+.leg span{display:flex;align-items:center;gap:8px}
+.sw{width:12px;height:12px;border-radius:50%;display:inline-block;border:1px solid var(--mu)}
+.sw.ok{background:var(--tx);border-color:var(--tx)}.sw.no{border:2px dashed var(--tx)}.sw.nx{border:3px solid var(--tx)}
+.next{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:24px}
+.next p{margin:0}
+button,select,input[type=number]{font:inherit;color:var(--tx)}
+select,input[type=number]{width:100%;height:44px;padding:0 12px;background:var(--p);border:1px solid var(--ln);border-radius:4px}
+.btn{height:44px;padding:0 24px;background:var(--tx);color:#000;border:0;border-radius:4px;font-weight:600;cursor:pointer}
+.btn:hover{background:#fff}
+.lnk{background:none;border:0;padding:4px;margin-left:8px;color:var(--tx);text-decoration:underline;cursor:pointer;font-size:14px}
+.lnk.d{color:var(--mu)}
+a{color:var(--tx)}
+:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
+.form{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 24px}
+.w{grid-column:1/-1}
+.f>label,.f>.l{display:block;font-weight:600;font-size:14px;line-height:20px;margin-bottom:4px}
+.seg{display:flex}
+.seg label{flex:1;display:grid;place-items:center;height:44px;border:1px solid var(--ln);cursor:pointer;font-weight:600;background:var(--p)}
+.seg label:first-child{border-radius:4px 0 0 4px}.seg label:last-child{border-radius:0 4px 4px 0;border-left:0}
+.seg input{position:absolute;opacity:0}
+.seg label:has(input:checked){background:var(--tx);color:#000;border-color:var(--tx)}
+.seg label:has(input:focus-visible){outline:2px solid var(--tx);outline-offset:2px}
+.row,.hrow{display:grid;align-items:center;gap:12px;width:100%;padding:12px 8px;border:0;border-bottom:1px solid var(--ln);border-left:2px solid transparent;background:none;text-align:left;font:inherit;color:inherit}
+.row{grid-template-columns:24px 40px 1fr auto;cursor:pointer}
+.row:hover{background:var(--p)}
+.row.on{border-left-color:var(--tx);background:var(--p)}
+.hrow{grid-template-columns:24px 1fr auto}
+.num{font-weight:600}.rt{color:var(--mu);font-variant-numeric:tabular-nums}
+.rt b{color:var(--tx);font-weight:600;margin-right:12px}
+.mk{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;border:1px solid var(--mu);color:var(--mu)}
+.mk.ok{background:var(--tx);border-color:var(--tx);color:#000}
+.mk.no{border:2px dashed var(--tx);color:var(--tx)}
+#notice{border:1px solid var(--tx);padding:12px 16px;margin-bottom:24px;grid-column:2}
+code{background:var(--p);padding:0 4px}
+#toast{position:fixed;left:32px;bottom:32px;transform:translateY(200%);display:flex;gap:16px;align-items:center;background:var(--tx);color:#000;padding:12px 16px;border-radius:4px;max-width:calc(100% - 64px);transition:transform .25s ease}
+#toast.show{transform:none}
+#toast button{background:none;border:0;color:#000;font-weight:600;text-decoration:underline;cursor:pointer}
+@media(max-width:960px){.wrap{grid-template-columns:1fr;gap:48px 0;padding:32px 16px 96px}aside{position:static}#notice{grid-column:1}.brand{margin-bottom:24px}.what{margin-top:24px}}
+@media(max-width:520px){.form{grid-template-columns:1fr}.big{font-size:96px;line-height:96px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
 </head>
 <body>
+<div class="wrap">
+<aside>
+  <div class="brand">AMC Adaptive Practice</div>
+  <div class="big" id="big">2.5</div>
+  <p class="lv">Your level on the AoPS difficulty scale</p>
+  <p class="mu" id="shift"></p>
+  <p class="mu" id="trend"></p>
+  <p class="what">Log each AMC problem you try. The tool estimates your level from what you solved, how fast, and how much help you used, then picks the untried problem closest to that level.</p>
+  <ol class="steps"><li>Open a problem on AoPS and solve it.</li><li>Log the result, the time, and any help.</li><li>Your level updates and the next problem is picked.</li></ol>
+  <p class="mu">Your attempts stay in this browser. Export a CSV to keep a copy.</p>
+</aside>
+
 <main>
-  <h1>AMC Adaptive Practice</h1>
-  <p class="sub">Log your AMC/AIME attempts. Everything stays in your browser.</p>
-
-  <div class="card" id="notice"></div>
-
-  <div class="card">
-    <h2>Next problem</h2>
-    <button class="primary" id="suggest">Suggest next problem</button>
-    <p id="suggestion" style="margin:0.9rem 0 0"></p>
+<div id="notice" hidden></div>
+<section>
+  <h2>Your level vs the problems</h2>
+  <p class="mu cap">Each dot is a problem, placed by its AoPS difficulty (1 is easiest, 5 is hardest). The yellow line is your estimated level. The shaded band is within half a point of it, where practice helps most.</p>
+  <div class="plot">
+    <svg id="ruler" viewBox="0 0 680 216" role="img" aria-label="Problems placed by AoPS difficulty, with your estimated level as a yellow line"></svg>
+    <div class="leg"><span><i class="sw ok"></i>Solved</span><span><i class="sw no"></i>Missed</span><span><i class="sw"></i>Untried</span><span><i class="sw nx"></i>Up next</span></div>
   </div>
+  <p class="mu" id="moved"></p>
+  <div class="next" id="next"></div>
+</section>
 
-  <div class="card">
-    <h2>Log an attempt</h2>
-
-    <div class="field">
-      <label for="problem">Problem</label>
-      <select id="problem"></select>
-      <p style="margin:0.4rem 0 0"><a id="problemLink" href="#" target="_blank" rel="noopener">Open on AoPS</a></p>
-    </div>
-
-    <div class="field">
-      <span class="label">Solved?</span>
-      <div class="seg">
-        <label><input type="radio" name="solved" value="yes" checked>Yes</label>
-        <label><input type="radio" name="solved" value="no">No</label>
-      </div>
-    </div>
-
-    <div class="grid">
-      <div class="field">
-        <label for="minutes">Minutes spent</label>
-        <input type="number" id="minutes" min="0" step="1" placeholder="e.g. 8">
-      </div>
-      <div class="field">
-        <label for="hints">Help used</label>
-        <select id="hints">
-          <option value="none">No hints</option>
-          <option value="small">Small hint</option>
-          <option value="full">Saw the full solution</option>
-        </select>
-      </div>
-    </div>
-
-    <button class="primary" id="save">Save attempt</button>
+<section id="log">
+  <h2>Log an attempt</h2>
+  <p class="mu cap">Pick the problem you just tried. Time and help change how much a solve counts toward your level.</p>
+  <div class="form">
+    <div class="f w"><label for="problem">Problem</label><select id="problem"></select>
+      <p class="mu"><a id="pl" href="#" target="_blank" rel="noopener">Open on AoPS</a> (problem statements only, no solutions)</p></div>
+    <div class="f"><span class="l">Result</span>
+      <div class="seg"><label><input type="radio" name="solved" value="yes" checked>Solved</label><label><input type="radio" name="solved" value="no">Not solved</label></div></div>
+    <div class="f"><label for="min">Minutes spent</label><input type="number" id="min" min="0" step="1" placeholder="Blank if untimed"></div>
+    <div class="f w"><label for="hints">Help used</label>
+      <select id="hints"><option value="none">None</option><option value="small">Small hint</option><option value="full">Saw the full solution</option></select></div>
+    <div class="w"><button class="btn" id="save" type="button">Save attempt</button></div>
   </div>
+</section>
 
-  <div class="card">
-    <div class="head">
-      <h2>History</h2>
-      <button class="link" id="clearAll">Clear all</button>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Problem</th><th>Solved?</th><th>Min</th><th>Help</th><th>Date</th><th></th></tr></thead>
-        <tbody id="history"></tbody>
-      </table>
-    </div>
-    <div class="empty" id="empty">No attempts yet. Log one above.</div>
-  </div>
+<section>
+  <div class="sh"><h2>Problem set</h2><span class="mu">AoPS difficulty</span></div>
+  <p class="mu cap">25 problems drawn at random from AMC 10A, 10B, 12A, and 12B tests, 2002 to 2025. Select one to log it.</p>
+  <div id="list"></div>
+</section>
+
+<section>
+  <div class="sh"><h2>History</h2>
+    <span><button class="lnk" id="exp" type="button">Export CSV</button><button class="lnk d" id="clr" type="button">Delete all</button></span></div>
+  <div id="hist"></div>
+</section>
 </main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const KEY = "amc_attempts";
-const HELP_LABELS = { none: "None", small: "Small hint", full: "Full solution" };
-let problems = [];
-let byId = {};
+const $=id=>document.getElementById(id), KEY="amc_attempts";
+const HELP={none:"No hints",small:"Small hint",full:"Full solution"};
+let problems=[], byId={}, tt=null, skillG=null, ghostG=null;
 
-function loadAttempts() {
-  try { return JSON.parse(localStorage.getItem(KEY)) || []; }
-  catch (e) { return []; }
-}
-function saveAttempts(a) {
-  try { localStorage.setItem(KEY, JSON.stringify(a)); }
-  catch (e) { alert("Could not save: your browser is blocking storage."); }
-}
+function h(tag,props,...kids){const e=document.createElement(tag);
+  for(const[k,v]of Object.entries(props||{})){if(k==="class")e.className=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v);}
+  for(const c of kids.flat())if(c!=null&&c!==false)e.append(c);return e;}
+const label=p=>p.test+" #"+p.number;
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
+function store(a){try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch(e){toast("Could not save. Your browser is blocking storage.");return false}}
 
-function updateLink() {
-  const p = byId[document.getElementById("problem").value];
-  if (p) document.getElementById("problemLink").href = p.url;
-}
+// AoPS Wiki "Competition ratings": difficulty band by problem number, per exam (scale 1-10)
+const BANDS={10:[[1,10,1,2],[11,20,1.5,2.5],[21,25,2.5,4]],12:[[1,10,1,2],[11,20,2.5,3.5],[21,25,3,5]]};
+function aops(p){const l=/AMC 12/.test(p.test)?12:10,b=BANDS[l].find(x=>p.number>=x[0]&&p.number<=x[1]);
+  return b[2]+(b[3]-b[2])*(p.number-b[0])/(b[1]-b[0]);}
 
-function renderHistory() {
-  const body = document.getElementById("history");
-  body.innerHTML = "";
-  const attempts = loadAttempts();
-  document.getElementById("empty").style.display = attempts.length ? "none" : "block";
-  document.getElementById("clearAll").style.display = attempts.length ? "inline" : "none";
+// Skill estimate on the AoPS scale (Rasch model, weak prior, recency weighting)
+const GRID=Array.from({length:301},(_,i)=>i*0.02), PRIOR_MEAN=2.5, PRIOR_SD=1.5, HALF_LIFE=14, TIME_WEIGHT=0.3, CREDIT={none:1,small:.5,full:0};
+const expMin=p=>1.5*p.r;
+function score(a,p){if(!a.solved)return 0;let s=1;
+  if(a.minutes>0){const x=Math.max(0,Math.log2(a.minutes/expMin(p)));s=1-TIME_WEIGHT*x/(1+x);}
+  return s*(CREDIT[a.hints]??0);}
+function estimate(att,recency=true){const now=Date.now(),rows=att.filter(a=>byId[a.id]).map(a=>{const p=byId[a.id],d=Math.max(0,(now-new Date(a.time))/864e5);
+    return{b:p.r,y:score(a,p),w:recency?Math.pow(.5,d/HALF_LIFE):1};});
+  let best=PRIOR_MEAN,bl=-Infinity;
+  for(const t of GRID){let ll=-.5*((t-PRIOR_MEAN)/PRIOR_SD)**2;
+    for(const r of rows){const pr=1/(1+Math.exp(-(t-r.b)));ll+=r.w*(r.y*Math.log(pr+1e-12)+(1-r.y)*Math.log(1-pr+1e-12));}
+    if(ll>bl){bl=ll;best=t;}}
+  return best;}
+function trend(att){if(att.length<10)return null;const s=att.slice().sort((a,b)=>new Date(a.time)-new Date(b.time)),m=s.length>>1;
+  return estimate(s.slice(m),false)-estimate(s.slice(0,m),false);}
 
-  // newest first, but keep each row's real index so delete removes the right one
-  for (let i = attempts.length - 1; i >= 0; i--) {
-    const a = attempts[i];
-    const p = byId[a.id];
-    const tr = document.createElement("tr");
-    const cells = [
-      p ? p.test + " #" + p.number : a.id,
-      a.solved ? "Yes" : "No",
-      a.minutes,
-      HELP_LABELS[a.hints] || a.hints,
-      new Date(a.time).toLocaleDateString()
-    ];
-    for (const c of cells) {
-      const td = document.createElement("td");
-      td.textContent = c;
-      tr.appendChild(td);
-    }
-    const del = document.createElement("button");
-    del.className = "link";
-    del.textContent = "Delete";
-    del.addEventListener("click", () => deleteAttempt(i));
-    const tdDel = document.createElement("td");
-    tdDel.appendChild(del);
-    tr.appendChild(tdDel);
-    body.appendChild(tr);
-  }
-}
+// Graph: problems as dots on the AoPS scale, your level as a yellow line, last level as a dashed line
+const NS="http://www.w3.org/2000/svg", X=r=>40+(r-.5)*120;
+function sv(tag,attrs,...kids){const e=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs||{}))e.setAttribute(k,v);kids.forEach(k=>e.append(k));return e;}
+const tx=(x,y,s,c)=>{const e=sv("text",{x:x,y:y,class:c||""});e.textContent=s;return e;};
+function buildRuler(){const r=$("ruler"),t=sv("g",{class:"tk"});
+  r.append(sv("line",{class:"ax",x1:40,x2:640,y1:160,y2:160}),t);
+  for(let i=1;i<=5;i++){t.append(sv("line",{x1:X(i),x2:X(i),y1:152,y2:168,stroke:"#8C8C94","stroke-width":1}),tx(X(i),188,i));}
+  r.append(tx(40,212,"AoPS difficulty: 1 is easiest, 5 is hardest","axt"));
+  ghostG=sv("g",{id:"ghost"},sv("line",{x1:0,x2:0,y1:44,y2:160}),tx(0,36,"was"));
+  skillG=sv("g",{id:"skill"},sv("rect",{class:"bd",x:-60,y:64,width:120,height:96}),sv("line",{class:"ln",x1:0,x2:0,y1:32,y2:160}),tx(0,20,"you"));
+  r.append(ghostG,skillG,sv("g",{id:"dots"}));
+  skillG.style.transform="translateX("+X(2.5)+"px)";void skillG.getBoundingClientRect();}
 
-function deleteAttempt(index) {
-  if (!confirm("Delete this attempt?")) return;
-  const attempts = loadAttempts();
-  attempts.splice(index, 1);
-  saveAttempts(attempts);
-  renderHistory();
-}
+function toast(msg,undo){const t=$("toast");t.innerHTML="";t.append(h("span",{},msg));
+  if(undo)t.append(h("button",{type:"button",onclick:()=>{undo();t.classList.remove("show")}},"Undo"));
+  t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),undo?7000:3500);}
+function popup(p){const w=window.open(p.url,"amcProblem","popup,width=780,height=440,left=100,top=100");if(!w)window.open(p.url,"_blank","noopener");}
+const mark=a=>h("span",{class:"mk"+(a?(a.solved?" ok":" no"):""),"aria-label":a?(a.solved?"Solved":"Missed"):"Untried"},a?(a.solved?"\u2713":"\u00d7"):"");
 
-function clearAll() {
-  if (!confirm("Delete ALL logged attempts? This cannot be undone.")) return;
-  saveAttempts([]);
-  renderHistory();
-}
+function render(){
+  const S=$("problem"),cur=S.value||problems[0].id,all=load(),att=all.filter(a=>byId[a.id]),th=estimate(att),last={};
+  att.forEach(a=>last[a.id]=a);
+  const pool=problems.filter(p=>!last[p.id]);
+  const next=pool.length?pool.reduce((b,p)=>Math.abs(p.r-th)<Math.abs(b.r-th)?p:b):null;
+  const lastA=att[att.length-1],prev=att.length?estimate(att.slice(0,-1)):th,d=th-prev,moved=att.length&&Math.abs(d)>=.05;
 
-function saveFromForm() {
-  const minutes = Math.max(0, Number(document.getElementById("minutes").value) || 0);
-  const attempts = loadAttempts();
-  attempts.push({
-    id: document.getElementById("problem").value,
-    solved: document.querySelector("input[name=solved]:checked").value === "yes",
-    minutes: minutes,
-    hints: document.getElementById("hints").value,
-    time: new Date().toISOString()
-  });
-  saveAttempts(attempts);
-  renderHistory();
-}
+  $("big").textContent=th.toFixed(1);
+  $("shift").textContent=!att.length?"Log an attempt to move it.":!moved?"Your last attempt did not change it.":(d>0?"Up ":"Down ")+Math.abs(d).toFixed(1)+" after your last attempt.";
+  const tr=trend(att);
+  $("trend").textContent=tr===null?"The trend appears after 10 attempts.":"Trend: "+(tr>.3?"improving":tr<-.3?"dropping":"steady")+" ("+(tr>=0?"+":"")+tr.toFixed(2)+", later half vs earlier half).";
+  $("moved").textContent=!att.length?"No attempts yet. Your level starts at 2.5 and moves as you log results.":
+    "Last attempt: "+label(byId[lastA.id])+", "+(lastA.solved?"solved":"not solved")+(lastA.minutes>0?" in "+lastA.minutes+" min":"")+". Your level went from "+prev.toFixed(1)+" to "+th.toFixed(1)+".";
 
-function showLoadError() {
-  const n = document.getElementById("notice");
-  n.style.display = "block";
-  n.innerHTML = "";
-  n.append("Could not load problems.json. If you opened this file by double-clicking it, run ");
-  const c = document.createElement("code");
-  c.textContent = "python -m http.server 8000";
-  n.append(c, " in this folder and open ");
-  const c2 = document.createElement("code");
-  c2.textContent = "http://localhost:8000";
-  n.append(c2, " instead.");
-}
+  skillG.style.transform="translateX("+X(th)+"px)";
+  skillG.lastChild.textContent="you "+th.toFixed(1);
+  ghostG.style.display=moved?"":"none";
+  ghostG.setAttribute("transform","translate("+X(prev)+",0)");ghostG.lastChild.textContent="was "+prev.toFixed(1);
 
-function init() {
-  fetch("problems.json")
-    .then(r => { if (!r.ok) throw new Error("bad response"); return r.json(); })
-    .then(data => {
-      problems = data;
-      byId = Object.fromEntries(problems.map(p => [p.id, p]));
-      const sel = document.getElementById("problem");
-      for (const p of problems) {
-        const o = document.createElement("option");
-        o.value = p.id;
-        o.textContent = "#" + p.number + " \u2014 " + p.test;
-        sel.appendChild(o);
-      }
-      sel.addEventListener("change", updateLink);
-      updateLink();
-      renderHistory();
-    })
-    .catch(showLoadError);
+  const D=$("dots");D.innerHTML="";
+  problems.forEach(p=>{const a=last[p.id],isN=next&&p.id===next.id,
+    c=sv("circle",{cx:X(p.r),cy:128-(p.number%3)*16,r:isN?8:6,class:"dot"+(a?(a.solved?" ok":" no"):"")+(isN?" nx":"")},sv("title",{}));
+    c.firstChild.textContent=label(p)+", AoPS "+p.r.toFixed(1);
+    c.addEventListener("click",()=>{S.value=p.id;render();});D.append(c);});
+
+  const nx=$("next");nx.innerHTML="";
+  if(next)nx.append(h("p",{},h("strong",{},"Up next: "+label(next)+", AoPS "+next.r.toFixed(1)),h("br"),h("span",{class:"mu"},"The untried problem closest to your level.")),
+    h("button",{class:"btn",type:"button",onclick:()=>{S.value=next.id;render();popup(next)}},"Open on AoPS"));
+  else nx.append(h("p",{},"You have attempted all "+problems.length+" problems in the list."));
+
+  S.innerHTML="";
+  problems.forEach(p=>S.append(h("option",{value:p.id},(last[p.id]?"\u2713 ":"")+label(p)+" \u2014 AoPS "+p.r.toFixed(1))));
+  S.value=cur;$("pl").href=byId[S.value].url;
+
+  const L=$("list");L.innerHTML="";
+  problems.forEach(p=>L.append(h("button",{type:"button",class:"row"+(p.id===S.value?" on":""),
+    onclick:()=>{S.value=p.id;render();$("log").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}},
+    mark(last[p.id]),h("span",{class:"num"},"#"+p.number),h("span",{},p.test),
+    h("span",{class:"rt"},next&&p.id===next.id?h("b",{},"Up next"):null,p.r.toFixed(1)))));
+
+  const H=$("hist");H.innerHTML="";
+  $("exp").hidden=$("clr").hidden=!all.length;
+  if(!all.length)H.append(h("p",{class:"mu"},"Nothing logged yet. Pick a problem above and log how it went."));
+  for(let i=all.length-1;i>=0;i--){const a=all[i],p=byId[a.id];
+    H.append(h("div",{class:"hrow"},mark(a),
+      h("div",{},h("strong",{},p?label(p):a.id),h("div",{class:"mu",style:"margin:0"},[p?"AoPS "+p.r.toFixed(1):"",a.minutes>0?a.minutes+" min":"untimed",HELP[a.hints]||a.hints,new Date(a.time).toLocaleDateString(undefined,{month:"short",day:"numeric"})].filter(Boolean).join(", "))),
+      h("button",{class:"lnk d",type:"button",onclick:()=>del(i)},"Delete")));}
 }
 
-// Open the problem in a small popup window so only one problem is visible
-document.getElementById("problemLink").addEventListener("click", e => {
-  const href = e.currentTarget.href;
-  if (!href || href.endsWith("#")) return;      // problems not loaded yet
-  const w = window.open(href, "amcProblem", "popup,width=780,height=200,left=100,top=100");
-  if (w) e.preventDefault();                    // if the popup is blocked, a normal new tab opens instead
-});
-/// ---- Tool build 3/6: skill estimate + next-problem suggestion ----
-const GRID = Array.from({ length: 401 }, (_, i) => -4 + i * 0.02);
-const PRIOR_SD = 1.5;
-const HALF_LIFE_DAYS = 14;                       // older attempts count less, so the estimate follows your growth
-const HINT_CREDIT = { none: 1, small: 0.5, full: 0 };
-const TIME_WEIGHT = 0.3;                         // how much a slow solve is discounted (0 = ignore time, tune later)
-const bOf = p => p.difficulty - 3;               // difficulty 1..5  ->  b = -2..2
-const expectedMinutes = p => p.difficulty;       // 75 min / 25 problems = 3 min average; ratings 1..5 also average 3
+function save(){const p=byId[$("problem").value];if(!p)return;
+  const m=Math.max(0,Number($("min").value)||0),a=load(),
+    e={id:p.id,solved:document.querySelector("input[name=solved]:checked").value==="yes",minutes:m,hints:$("hints").value,time:new Date().toISOString()};
+  a.push(e);if(!store(a))return;$("min").value="";render();
+  toast("Saved: "+label(p)+", "+(e.solved?"solved":"not solved")+(m?" in "+m+" min":"")+".",()=>{const b=load();b.pop();store(b);render();});}
+function del(i){const a=load(),[x]=a.splice(i,1);store(a);render();
+  toast("Deleted "+(byId[x.id]?label(byId[x.id]):x.id)+".",()=>{const b=load();b.splice(i,0,x);store(b);render();});}
+function clearAll(){const a=load();if(!a.length)return;store([]);render();
+  toast("Deleted all "+a.length+" attempts.",()=>{store(a);render();});}
 
-// Score for one attempt, from 0 (miss) to 1 (independent solve at or under the expected time)
-function scoreOf(a, p) {
-  if (!a.solved) return 0;
-  let s = 1;
-  if (a.minutes > 0) {                           // 0 / blank = time not recorded, so no speed adjustment
-    const slowness = Math.max(0, Math.log2(a.minutes / expectedMinutes(p)));
-    s = 1 - TIME_WEIGHT * slowness / (1 + slowness);  // on time = 1.0, 2x slower = 0.85, very slow -> 0.70
-  }
-  return s * (HINT_CREDIT[a.hints] ?? 0);
-}
+const cell=v=>{const s=String(v??"");return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
+function exportCsv(){const a=load();if(!a.length)return;
+  const lines=[["date","problem_id","test","number","aops_rating","solved","minutes","hints"].join(",")];
+  for(const x of a){const p=byId[x.id]||{};lines.push([x.time,x.id,p.test,p.number,p.r!=null?p.r.toFixed(2):"",x.solved?"yes":"no",x.minutes>0?x.minutes:"",x.hints].map(cell).join(","));}
+  const url=URL.createObjectURL(new Blob(["\uFEFF"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"}));
+  const l=h("a",{href:url,download:"amc-attempts-"+new Date().toISOString().slice(0,10)+".csv"});
+  document.body.append(l);l.click();l.remove();URL.revokeObjectURL(url);
+  toast("Exported "+a.length+" attempt"+(a.length===1?"":"s")+" to CSV.");}
 
-function estimateTheta(attempts, recency = true) {
-  const now = Date.now();
-  const rows = [];
-  for (const a of attempts) {
-    const p = byId[a.id];
-    if (!p) continue;
-    const days = Math.max(0, (now - new Date(a.time)) / 86400000);
-    rows.push({ b: bOf(p), y: scoreOf(a, p), w: recency ? Math.pow(0.5, days / HALF_LIFE_DAYS) : 1 });
-  }
-  let best = 0, bestLL = -Infinity;
-  for (const th of GRID) {
-    let ll = -0.5 * (th / PRIOR_SD) ** 2;        // weak prior keeps the estimate finite
-    for (const r of rows) {
-      const pr = 1 / (1 + Math.exp(-(th - r.b)));
-      ll += r.w * (r.y * Math.log(pr + 1e-12) + (1 - r.y) * Math.log(1 - pr + 1e-12));
-    }
-    if (ll > bestLL) { bestLL = ll; best = th; }
-  }
-  return best;
-}
+$("save").addEventListener("click",save);
+$("exp").addEventListener("click",exportCsv);
+$("clr").addEventListener("click",clearAll);
+$("problem").addEventListener("change",render);
+$("pl").addEventListener("click",e=>{e.preventDefault();popup(byId[$("problem").value]);});
 
-// Learning trend: skill estimated from the later half of attempts minus the earlier half
-function learningTrend(attempts) {
-  if (attempts.length < 10) return null;
-  const sorted = attempts.slice().sort((a, b) => new Date(a.time) - new Date(b.time));
-  const mid = Math.floor(sorted.length / 2);
-  return estimateTheta(sorted.slice(mid), false) - estimateTheta(sorted.slice(0, mid), false);
-}
-
-function suggestNext() {
-  const out = document.getElementById("suggestion");
-  out.innerHTML = "";
-  if (problems.length === 0) { out.textContent = "The problem list has not loaded yet."; return; }
-
-  const attempts = loadAttempts().filter(a => byId[a.id]);
-  const theta = estimateTheta(attempts);
-  const done = new Set(attempts.map(a => a.id));
-  const pool = problems.filter(p => !done.has(p.id));
-  if (pool.length === 0) {
-    out.textContent = "You have attempted all " + problems.length + " problems in the list.";
-    return;
-  }
-
-  // closest difficulty to the current skill estimate
-  const next = pool.reduce((best, p) =>
-    Math.abs(bOf(p) - theta) < Math.abs(bOf(best) - theta) ? p : best);
-
-  // preselect it in the form so it is ready to log
-  document.getElementById("problem").value = next.id;
-  updateLink();
-
-  const strong = document.createElement("strong");
-  strong.textContent = "#" + next.number + " \u2014 " + next.test;
-  const link = document.createElement("a");
-  link.href = next.url; link.target = "_blank"; link.rel = "noopener";
-  link.textContent = "Open on AoPS";
-  out.append("Estimated skill: " + theta.toFixed(2) + " (" + attempts.length + " attempts). Try ",
-             strong, ". ", link, ".");
-
-  const trend = learningTrend(attempts);
-  out.append(document.createElement("br"));
-  if (trend === null) {
-    out.append("Learning trend: needs at least 10 attempts.");
-  } else {
-    const label = trend > 0.3 ? "improving" : trend < -0.3 ? "dropping" : "steady";
-    out.append("Learning trend: " + label + " (" + (trend >= 0 ? "+" : "") + trend.toFixed(2) +
-               ", later half vs earlier half; rough).");
-  }
-  if (attempts.length < 5) {
-    out.append(document.createElement("br"));
-    out.append("Log a few more attempts for a better estimate.");
-  }
-}
-document.getElementById("suggest").addEventListener("click", suggestNext);
-document.getElementById("save").addEventListener("click", saveFromForm);
-document.getElementById("clearAll").addEventListener("click", clearAll);
-renderHistory();
-init();
+buildRuler();
+fetch("problems.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+  problems=d;problems.forEach(p=>{p.r=aops(p);});byId=Object.fromEntries(problems.map(p=>[p.id,p]));render();
+}).catch(()=>{const n=$("notice");n.hidden=false;
+  n.append("Could not load problems.json. If you opened this file by double-clicking it, run ",h("code",{},"python -m http.server 8000")," in this folder and open ",h("code",{},"http://localhost:8000"),".");});
 </script>
 </body>
 </html>
