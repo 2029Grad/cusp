@@ -28,6 +28,7 @@ Most AMC/AIME prep is "do a past test, check the answers, repeat." That treats e
 - [x] Confirmation when you save, and Undo when you delete
 - [x] Rough learning trend (after 10 attempts)
 - [x] CSV export of your attempts
+- [X] Login features
 - [ ] AIME problems
 - [ ] More problems in the pool
 - [ ] Difficulty and scoring constants calibrated from user data
