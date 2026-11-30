@@ -3,23 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AMC Adaptive Practice</title>
+<title>Cusp: Practice at the edge of what you can solve</title>
+<meta name="description" content="Practice at the edge of what you can solve. Cusp finds your level on the AoPS difficulty scale and picks the next AMC problem.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600&family=STIX+Two+Text:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600&family=STIX+Two+Text:wght@600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#070708;--p:#0F0F11;--ln:#26262B;--tx:#F2F2F0;--mu:#8C8C94;--y:#FFD60A}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:400 16px/24px "Public Sans",system-ui,sans-serif}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(circle,#2A2A30 1px,transparent 1.5px) 0 0/16px 16px,var(--bg);color:var(--tx);font:400 16px/24px "Public Sans",system-ui,sans-serif}
 .wrap{display:grid;grid-template-columns:320px minmax(0,720px);gap:0 64px;padding:48px 32px 96px;align-items:start}
 aside{position:sticky;top:48px}
-.brand{font-weight:600;margin-bottom:48px}
-.big{font:italic 400 112px/112px "STIX Two Text",Georgia,serif;color:var(--y);text-shadow:0 0 32px rgba(255,214,10,.3)}
+.brand{font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:14px;margin-bottom:48px}
+#big{display:block;width:224px;height:auto;margin-bottom:8px}
+#big circle{fill:#1B1B16;transition:fill .35s,filter .35s;transition-delay:calc(var(--c)*25ms)}
+#big circle.on{fill:var(--y);filter:drop-shadow(0 0 4px rgba(255,214,10,.8))}
 .lv{margin:8px 0 0;font-weight:600}
 .mu{color:var(--mu);font-size:14px;line-height:20px;margin:8px 0 0}
 .what{max-width:280px;margin:48px 0 16px}
 .steps{margin:0 0 24px;padding-left:20px;max-width:280px;color:var(--mu);font-size:14px;line-height:20px}
 .steps li{margin-bottom:8px}
+h1{font:600 40px/48px "STIX Two Text",Georgia,serif;margin:0 0 16px;max-width:480px}
 h2{font:600 24px/32px "STIX Two Text",Georgia,serif;margin:0 0 8px}
 section{padding:32px 0 48px;border-top:1px solid var(--ln)}
 section:first-child{border-top:0;padding-top:0}
@@ -46,10 +51,10 @@ svg{display:block;width:100%;height:auto;overflow:visible}
 .sw.ok{background:var(--tx);border-color:var(--tx)}.sw.no{border:2px dashed var(--tx)}.sw.nx{border:3px solid var(--tx)}
 .next{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:24px}
 .next p{margin:0}
-button,select,input[type=number]{font:inherit;color:var(--tx)}
-select,input[type=number]{width:100%;height:44px;padding:0 12px;background:var(--p);border:1px solid var(--ln);border-radius:4px}
+button,select,input{font:inherit;color:var(--tx)}
+select,input[type=number],input[type=text],input[type=password]{width:100%;height:44px;padding:0 12px;background:var(--p);border:1px solid var(--ln);border-radius:4px}
 .btn{height:44px;padding:0 24px;background:var(--tx);color:#000;border:0;border-radius:4px;font-weight:600;cursor:pointer}
-.btn:hover{background:#fff}
+.btn:hover{background:#fff}.btn.o{background:none;color:var(--tx);border:1px solid var(--tx)}
 .lnk{background:none;border:0;padding:4px;margin-left:8px;color:var(--tx);text-decoration:underline;cursor:pointer;font-size:14px}
 .lnk.d{color:var(--mu)}
 a{color:var(--tx)}
@@ -73,31 +78,60 @@ a{color:var(--tx)}
 .mk{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;border:1px solid var(--mu);color:var(--mu)}
 .mk.ok{background:var(--tx);border-color:var(--tx);color:#000}
 .mk.no{border:2px dashed var(--tx);color:var(--tx)}
-#notice{border:1px solid var(--tx);padding:12px 16px;margin-bottom:24px;grid-column:2}
+#notice{border:1px solid var(--tx);background:var(--p);padding:12px 16px;margin:32px;max-width:720px}
 code{background:var(--p);padding:0 4px}
+.g{max-width:560px;padding:96px 32px}
+.g .f{margin-bottom:16px}
+.g .what{max-width:480px;margin:0 0 32px}
+#amsg{min-height:20px;color:var(--y)}
 #toast{position:fixed;left:32px;bottom:32px;transform:translateY(200%);display:flex;gap:16px;align-items:center;background:var(--tx);color:#000;padding:12px 16px;border-radius:4px;max-width:calc(100% - 64px);transition:transform .25s ease}
 #toast.show{transform:none}
 #toast button{background:none;border:0;color:#000;font-weight:600;text-decoration:underline;cursor:pointer}
-@media(max-width:960px){.wrap{grid-template-columns:1fr;gap:48px 0;padding:32px 16px 96px}aside{position:static}#notice{grid-column:1}.brand{margin-bottom:24px}.what{margin-top:24px}}
-@media(max-width:520px){.form{grid-template-columns:1fr}.big{font-size:96px;line-height:96px}}
+@media(max-width:960px){.wrap{grid-template-columns:1fr;gap:48px 0;padding:32px 16px 96px}aside{position:static}.brand{margin-bottom:24px}.what{margin-top:24px}.g{padding:48px 16px}}
+@media(max-width:520px){.form{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+aside .brand{margin-bottom:8px}
+.tag{font:600 20px/28px "STIX Two Text",Georgia,serif;max-width:240px;margin:0 0 48px}
+#skill{transition:transform 1s cubic-bezier(.34,1.4,.64,1)}
+#skill .bd{fill:url(#bandg)}
+#trail{fill:var(--y);opacity:.85;filter:drop-shadow(0 0 4px rgba(255,214,10,.7));transition:transform 1s cubic-bezier(.34,1.4,.64,1)}
+.dot{transform-box:fill-box;transform-origin:center;transform:scale(var(--s,1));transition:transform .7s cubic-bezier(.34,1.56,.64,1),opacity .7s,fill .4s,stroke .4s}
+@media(max-width:960px){.tag{margin-bottom:24px}}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div id="notice" hidden></div>
+
+<div id="gate" hidden><div class="g">
+  <div class="brand">Cusp</div>
+  <h1>Practice at the edge of what you can solve.</h1>
+  <p class="what">Log each AMC problem you try. Cusp estimates your level on the AoPS difficulty scale from what you solved, how fast, and how much help you used, then picks the untried problem closest to that level.</p>
+  <form id="authForm">
+    <div class="f"><label for="un">Name</label><input type="text" id="un" autocomplete="username" maxlength="24"></div>
+    <div class="f"><label for="pw">Password</label><input type="password" id="pw" autocomplete="current-password"></div>
+    <p id="amsg" role="alert"></p>
+    <button class="btn" type="submit">Sign in</button>
+    <button class="btn o" type="button" id="mk">Create account</button>
+  </form>
+  <p class="mu">Accounts live in this browser on this computer only. They do not sync to other browsers or devices, and a forgotten password cannot be recovered.</p>
+  <p class="mu">Independent project. Not affiliated with or endorsed by the MAA. AMC is a registered trademark of the Mathematical Association of America.</p>
+</div></div>
+
+<div class="wrap" id="app" hidden>
 <aside>
-  <div class="brand">AMC Adaptive Practice</div>
-  <div class="big" id="big">2.5</div>
+  <div class="brand">Cusp</div>
+  <p class="tag">Practice at the edge of what you can solve.</p>
+  <svg id="big" viewBox="0 0 156 84" role="img" aria-label="Level 2.5"></svg>
   <p class="lv">Your level on the AoPS difficulty scale</p>
   <p class="mu" id="shift"></p>
   <p class="mu" id="trend"></p>
-  <p class="what">Log each AMC problem you try. The tool estimates your level from what you solved, how fast, and how much help you used, then picks the untried problem closest to that level.</p>
+  <p class="what">Log each AMC problem you try. Cusp estimates your level from what you solved, how fast, and how much help you used, then picks the untried problem closest to it.</p>
   <ol class="steps"><li>Open a problem on AoPS and solve it.</li><li>Log the result, the time, and any help.</li><li>Your level updates and the next problem is picked.</li></ol>
-  <p class="mu">Your attempts stay in this browser. Export a CSV to keep a copy.</p>
+  <p class="mu"><span id="who"></span><button class="lnk" id="out" type="button">Sign out</button></p>
+  <p class="mu">Independent project. Not affiliated with or endorsed by the MAA. AMC is a registered trademark of the Mathematical Association of America.</p>
 </aside>
 
 <main>
-<div id="notice" hidden></div>
 <section>
   <h2>Your level vs the problems</h2>
   <p class="mu cap">Each dot is a problem, placed by its AoPS difficulty (1 is easiest, 5 is hardest). The yellow line is your estimated level. The shaded band is within half a point of it, where practice helps most.</p>
@@ -140,9 +174,9 @@ code{background:var(--p);padding:0 4px}
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const $=id=>document.getElementById(id), KEY="amc_attempts";
+const $=id=>document.getElementById(id);
 const HELP={none:"No hints",small:"Small hint",full:"Full solution"};
-let problems=[], byId={}, tt=null, skillG=null, ghostG=null;
+let KEY=null, problems=[], byId={}, tt=null, skillG=null, ghostG=null, dots=[];
 
 function h(tag,props,...kids){const e=document.createElement(tag);
   for(const[k,v]of Object.entries(props||{})){if(k==="class")e.className=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v);}
@@ -151,12 +185,40 @@ const label=p=>p.test+" #"+p.number;
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
 function store(a){try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch(e){toast("Could not save. Your browser is blocking storage.");return false}}
 
-// AoPS Wiki "Competition ratings": difficulty band by problem number, per exam (scale 1-10)
+// ---- Local accounts: this browser only. Passwords are hashed (PBKDF2); data is not encrypted. ----
+const UK="cusp:users", SK="cusp:session", enc=new TextEncoder();
+const b64=u=>btoa(String.fromCharCode(...u)), unb=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const users=()=>{try{return JSON.parse(localStorage.getItem(UK))||{}}catch(e){return{}}};
+async function hashPw(pw,salt){const k=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]);
+  return b64(new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt,iterations:150000},k,256)));}
+async function auth(create){
+  const name=$("un").value.trim().slice(0,24),pw=$("pw").value,msg=$("amsg"),k=name.toLowerCase();msg.textContent="";
+  if(!window.crypto||!crypto.subtle){msg.textContent="Sign-in needs https or localhost.";return;}
+  if(!name||pw.length<6){msg.textContent="Enter a name and a password of at least 6 characters.";return;}
+  const U=users();
+  if(create){
+    if(U[k]){msg.textContent="That name is already used on this computer.";return;}
+    const salt=crypto.getRandomValues(new Uint8Array(16));
+    U[k]={name:name,salt:b64(salt),hash:await hashPw(pw,salt)};
+    localStorage.setItem(UK,JSON.stringify(U));
+    const old=localStorage.getItem("amc_attempts");   // move pre-account data into the first account
+    if(old&&Object.keys(U).length===1){localStorage.setItem("cusp:data:"+k,old);localStorage.removeItem("amc_attempts");}
+  }else{
+    const u=U[k];
+    if(!u||await hashPw(pw,unb(u.salt))!==u.hash){msg.textContent="Wrong name or password.";return;}
+  }
+  sessionStorage.setItem(SK,k);enter(k);
+}
+function enter(k){KEY="cusp:data:"+k;$("who").textContent="Signed in as "+users()[k].name+". ";$("pw").value="";
+  $("gate").hidden=true;$("app").hidden=false;render();}
+function signOut(){sessionStorage.removeItem(SK);KEY=null;$("app").hidden=true;$("gate").hidden=false;$("un").focus();}
+
+// ---- AoPS Wiki "Competition ratings": difficulty band by problem number, per exam (scale 1-10) ----
 const BANDS={10:[[1,10,1,2],[11,20,1.5,2.5],[21,25,2.5,4]],12:[[1,10,1,2],[11,20,2.5,3.5],[21,25,3,5]]};
 function aops(p){const l=/AMC 12/.test(p.test)?12:10,b=BANDS[l].find(x=>p.number>=x[0]&&p.number<=x[1]);
   return b[2]+(b[3]-b[2])*(p.number-b[0])/(b[1]-b[0]);}
 
-// Skill estimate on the AoPS scale (Rasch model, weak prior, recency weighting)
+// ---- Skill estimate on the AoPS scale (Rasch model, weak prior, recency weighting) ----
 const GRID=Array.from({length:301},(_,i)=>i*0.02), PRIOR_MEAN=2.5, PRIOR_SD=1.5, HALF_LIFE=14, TIME_WEIGHT=0.3, CREDIT={none:1,small:.5,full:0};
 const expMin=p=>1.5*p.r;
 function score(a,p){if(!a.solved)return 0;let s=1;
@@ -172,7 +234,16 @@ function estimate(att,recency=true){const now=Date.now(),rows=att.filter(a=>byId
 function trend(att){if(att.length<10)return null;const s=att.slice().sort((a,b)=>new Date(a.time)-new Date(b.time)),m=s.length>>1;
   return estimate(s.slice(m),false)-estimate(s.slice(0,m),false);}
 
-// Graph: problems as dots on the AoPS scale, your level as a yellow line, last level as a dashed line
+// ---- Dot-matrix level readout ("d.d" = 13 columns x 7 rows) ----
+const F={0:"01110,10001,10011,10101,11001,10001,01110",1:"00100,01100,00100,00100,00100,00100,01110",2:"01110,10001,00001,00010,00100,01000,11111",3:"11110,00001,00001,01110,00001,00001,11110",4:"00010,00110,01010,10010,11111,00010,00010",5:"11111,10000,11110,00001,00001,10001,01110",6:"00110,01000,10000,11110,10001,10001,01110",7:"11111,00001,00010,00100,01000,01000,01000",8:"01110,10001,10001,01110,10001,10001,01110",9:"01110,10001,10001,01111,00001,00010,01100",".":"0,0,0,0,0,0,1"};
+function drawBig(str){const NSV="http://www.w3.org/2000/svg",svg=$("big");
+  if(!dots.length)for(let c=0;c<13;c++)for(let r=0;r<7;r++){const e=document.createElementNS(NSV,"circle");
+    e.setAttribute("cx",6+c*12);e.setAttribute("cy",6+r*12);e.setAttribute("r",4.2);e.style.setProperty("--c",c);svg.append(e);dots[c*7+r]=e;}
+  const cols=[];[...str].forEach((ch,i)=>{const rows=F[ch].split(",");for(let x=0;x<rows[0].length;x++)cols.push(rows.map(r=>r[x]==="1"));if(i<str.length-1)cols.push(Array(7).fill(false));});
+  for(let c=0;c<13;c++)for(let r=0;r<7;r++)dots[c*7+r].classList.toggle("on",!!(cols[c]&&cols[c][r]));
+  svg.setAttribute("aria-label","Level "+str);}
+
+// ---- Graph: problems as dots on the AoPS scale, your level as a yellow line, last level as a dashed line ----
 const NS="http://www.w3.org/2000/svg", X=r=>40+(r-.5)*120;
 function sv(tag,attrs,...kids){const e=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs||{}))e.setAttribute(k,v);kids.forEach(k=>e.append(k));return e;}
 const tx=(x,y,s,c)=>{const e=sv("text",{x:x,y:y,class:c||""});e.textContent=s;return e;};
@@ -181,15 +252,25 @@ function buildRuler(){const r=$("ruler"),t=sv("g",{class:"tk"});
   for(let i=1;i<=5;i++){t.append(sv("line",{x1:X(i),x2:X(i),y1:152,y2:168,stroke:"#8C8C94","stroke-width":1}),tx(X(i),188,i));}
   r.append(tx(40,212,"AoPS difficulty: 1 is easiest, 5 is hardest","axt"));
   ghostG=sv("g",{id:"ghost"},sv("line",{x1:0,x2:0,y1:44,y2:160}),tx(0,36,"was"));
-  skillG=sv("g",{id:"skill"},sv("rect",{class:"bd",x:-60,y:64,width:120,height:96}),sv("line",{class:"ln",x1:0,x2:0,y1:32,y2:160}),tx(0,20,"you"));
-  r.append(ghostG,skillG,sv("g",{id:"dots"}));
+    const gr=sv("linearGradient",{id:"bandg",x1:0,x2:1,y1:0,y2:0});
+  [[0,0],[.5,.2],[1,0]].forEach(s=>gr.append(sv("stop",{offset:s[0],"stop-color":"#FFD60A","stop-opacity":s[1]})));
+  r.append(sv("defs",{},gr));
+  const trail=sv("rect",{id:"trail",x:0,y:157,width:120,height:6,rx:3});
+  skillG=sv("g",{id:"skill"},sv("rect",{class:"bd",x:-80,y:64,width:160,height:96}),sv("line",{class:"ln",x1:0,x2:0,y1:32,y2:160}),tx(0,20,"you"));
+  r.append(trail,ghostG,skillG,sv("g",{id:"dots"}));
   skillG.style.transform="translateX("+X(2.5)+"px)";void skillG.getBoundingClientRect();}
 
 function toast(msg,undo){const t=$("toast");t.innerHTML="";t.append(h("span",{},msg));
   if(undo)t.append(h("button",{type:"button",onclick:()=>{undo();t.classList.remove("show")}},"Undo"));
   t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),undo?7000:3500);}
-function popup(p){const w=window.open(p.url,"amcProblem","popup,width=780,height=440,left=100,top=100");if(!w)window.open(p.url,"_blank","noopener");}
+function popup(p){const w=window.open(p.url,"cuspProblem","popup,width=780,height=440,left=100,top=100");if(!w)window.open(p.url,"_blank","noopener");}
 const mark=a=>h("span",{class:"mk"+(a?(a.solved?" ok":" no"):""),"aria-label":a?(a.solved?"Solved":"Missed"):"Untried"},a?(a.solved?"\u2713":"\u00d7"):"");
+
+let shown=2.5, raf=0, dotEls=[];
+function tween(el,a,b){cancelAnimationFrame(raf);
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches||Math.abs(b-a)<.05){el.textContent="you "+b.toFixed(1);return;}
+  const t0=performance.now();
+  (function f(t){const k=Math.min(1,(t-t0)/900),e=1-Math.pow(1-k,3);el.textContent="you "+(a+(b-a)*e).toFixed(1);if(k<1)raf=requestAnimationFrame(f);})(t0);}
 
 function render(){
   const S=$("problem"),cur=S.value||problems[0].id,all=load(),att=all.filter(a=>byId[a.id]),th=estimate(att),last={};
@@ -198,7 +279,7 @@ function render(){
   const next=pool.length?pool.reduce((b,p)=>Math.abs(p.r-th)<Math.abs(b.r-th)?p:b):null;
   const lastA=att[att.length-1],prev=att.length?estimate(att.slice(0,-1)):th,d=th-prev,moved=att.length&&Math.abs(d)>=.05;
 
-  $("big").textContent=th.toFixed(1);
+  drawBig(th.toFixed(1));
   $("shift").textContent=!att.length?"Log an attempt to move it.":!moved?"Your last attempt did not change it.":(d>0?"Up ":"Down ")+Math.abs(d).toFixed(1)+" after your last attempt.";
   const tr=trend(att);
   $("trend").textContent=tr===null?"The trend appears after 10 attempts.":"Trend: "+(tr>.3?"improving":tr<-.3?"dropping":"steady")+" ("+(tr>=0?"+":"")+tr.toFixed(2)+", later half vs earlier half).";
@@ -206,15 +287,19 @@ function render(){
     "Last attempt: "+label(byId[lastA.id])+", "+(lastA.solved?"solved":"not solved")+(lastA.minutes>0?" in "+lastA.minutes+" min":"")+". Your level went from "+prev.toFixed(1)+" to "+th.toFixed(1)+".";
 
   skillG.style.transform="translateX("+X(th)+"px)";
-  skillG.lastChild.textContent="you "+th.toFixed(1);
+  tween(skillG.lastChild,shown,th);shown=th;
+  $("trail").style.transform="translateX("+X(Math.min(prev,th))+"px) scaleX("+(moved?Math.abs(d):0)+")";
   ghostG.style.display=moved?"":"none";
   ghostG.setAttribute("transform","translate("+X(prev)+",0)");ghostG.lastChild.textContent="was "+prev.toFixed(1);
 
-  const D=$("dots");D.innerHTML="";
-  problems.forEach(p=>{const a=last[p.id],isN=next&&p.id===next.id,
-    c=sv("circle",{cx:X(p.r),cy:128-(p.number%3)*16,r:isN?8:6,class:"dot"+(a?(a.solved?" ok":" no"):"")+(isN?" nx":"")},sv("title",{}));
-    c.firstChild.textContent=label(p)+", AoPS "+p.r.toFixed(1);
-    c.addEventListener("click",()=>{S.value=p.id;render();});D.append(c);});
+  if(!dotEls.length)problems.forEach(p=>{const c=sv("circle",{cx:X(p.r),cy:128-(p.number%3)*16,r:6,class:"dot"},sv("title",{}));
+    c.addEventListener("click",()=>{$("problem").value=p.id;render();});$("dots").append(c);dotEls.push(c);});
+  problems.forEach((p,i)=>{const a=last[p.id],isN=next&&p.id===next.id,c=dotEls[i],k=Math.exp(-(((p.r-th)/.7)**2));
+    c.setAttribute("class","dot"+(a?(a.solved?" ok":" no"):"")+(isN?" nx":""));
+    c.style.setProperty("--s",(1+.7*k+(isN?.3:0)).toFixed(2));
+    c.style.opacity=(.45+.55*k).toFixed(2);
+    c.style.transitionDelay=Math.round(Math.abs(p.r-th)*90)+"ms";
+    c.firstChild.textContent=label(p)+", AoPS "+p.r.toFixed(1);});
 
   const nx=$("next");nx.innerHTML="";
   if(next)nx.append(h("p",{},h("strong",{},"Up next: "+label(next)+", AoPS "+next.r.toFixed(1)),h("br"),h("span",{class:"mu"},"The untried problem closest to your level.")),
@@ -255,7 +340,7 @@ function exportCsv(){const a=load();if(!a.length)return;
   const lines=[["date","problem_id","test","number","aops_rating","solved","minutes","hints"].join(",")];
   for(const x of a){const p=byId[x.id]||{};lines.push([x.time,x.id,p.test,p.number,p.r!=null?p.r.toFixed(2):"",x.solved?"yes":"no",x.minutes>0?x.minutes:"",x.hints].map(cell).join(","));}
   const url=URL.createObjectURL(new Blob(["\uFEFF"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"}));
-  const l=h("a",{href:url,download:"amc-attempts-"+new Date().toISOString().slice(0,10)+".csv"});
+  const l=h("a",{href:url,download:"cusp-attempts-"+new Date().toISOString().slice(0,10)+".csv"});
   document.body.append(l);l.click();l.remove();URL.revokeObjectURL(url);
   toast("Exported "+a.length+" attempt"+(a.length===1?"":"s")+" to CSV.");}
 
@@ -264,10 +349,15 @@ $("exp").addEventListener("click",exportCsv);
 $("clr").addEventListener("click",clearAll);
 $("problem").addEventListener("change",render);
 $("pl").addEventListener("click",e=>{e.preventDefault();popup(byId[$("problem").value]);});
+$("authForm").addEventListener("submit",e=>{e.preventDefault();auth(false);});
+$("mk").addEventListener("click",()=>auth(true));
+$("out").addEventListener("click",signOut);
 
 buildRuler();
 fetch("problems.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
-  problems=d;problems.forEach(p=>{p.r=aops(p);});byId=Object.fromEntries(problems.map(p=>[p.id,p]));render();
+  problems=d;problems.forEach(p=>{p.r=aops(p);});byId=Object.fromEntries(problems.map(p=>[p.id,p]));
+  const s=sessionStorage.getItem(SK);
+  if(s&&users()[s])enter(s);else $("gate").hidden=false;
 }).catch(()=>{const n=$("notice");n.hidden=false;
   n.append("Could not load problems.json. If you opened this file by double-clicking it, run ",h("code",{},"python -m http.server 8000")," in this folder and open ",h("code",{},"http://localhost:8000"),".");});
 </script>

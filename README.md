@@ -1,8 +1,8 @@
-# AMC Adaptive Practice
+# Cusp
 
 A free, open-source practice tracker for AMC and AIME students. Log each AMC 10 or 12 problem you try, and the tool estimates your level on the AoPS difficulty scale from what you solved, how fast, and how much help you used. It then picks the untried problem closest to that level. It runs in your browser: no account, no server, no data collection. All your data stays on your device.
 
-**Live site:** https://2029Grad.github.io/amc-adaptive/
+**Live site:** https://2029Grad.github.io/cusp/
 
 > **Status: v0, in active development.** The checklist below shows what works today.
 
