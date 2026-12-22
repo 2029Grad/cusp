@@ -388,12 +388,16 @@ $("mk").addEventListener("click",()=>auth(true));
 $("out").addEventListener("click",signOut);
 
 buildRuler();
-fetch("problems.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
-  problems=d;problems.forEach(p=>{p.r=aops(p);});byId=Object.fromEntries(problems.map(p=>[p.id,p]));
+const getJson=u=>fetch(u,{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(u+" not found");return r.json()});
+function showNotice(...kids){const n=$("notice");n.hidden=false;n.append(...kids);}
+Promise.all([getJson("problems.json"),
+  getJson("content.json").catch(e=>{showNotice("content.json could not be read ("+e.message+"), so answers, hints, and solutions are missing. ");return {};})
+]).then(([d,c])=>{
+  problems=d;problems.forEach(p=>{p.r=aops(p);Object.assign(p,c[p.id]||{});});
+  byId=Object.fromEntries(problems.map(p=>[p.id,p]));
   const s=sessionStorage.getItem(SK);
   if(s&&users()[s])enter(s);else $("gate").hidden=false;
-}).catch(()=>{const n=$("notice");n.hidden=false;
-  n.append("Could not load problems.json. If you opened this file by double-clicking it, run ",h("code",{},"python -m http.server 8000")," in this folder and open ",h("code",{},"http://localhost:8000"),".");});
+}).catch(()=>{showNotice("Could not load problems.json. If you opened this file by double-clicking it, run ",h("code",{},"python -m http.server 8000")," in this folder and open ",h("code",{},"http://localhost:8000"),".");});
 </script>
 </body>
 </html>
