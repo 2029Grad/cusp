@@ -97,6 +97,15 @@ aside .brand{margin-bottom:8px}
 #trail{fill:var(--y);opacity:.85;filter:drop-shadow(0 0 4px rgba(255,214,10,.7));transition:transform 1s cubic-bezier(.34,1.4,.64,1)}
 .dot{transform-box:fill-box;transform-origin:center;transform:scale(var(--s,1));transition:transform .7s cubic-bezier(.34,1.56,.64,1),opacity .7s,fill .4s,stroke .4s}
 @media(max-width:960px){.tag{margin-bottom:24px}}
+.clock{font:600 32px/40px "STIX Two Text",Georgia,serif;font-variant-numeric:tabular-nums;color:var(--y)}
+#stage{margin-top:24px}
+#stage img{display:block;max-width:100%;border:1px solid var(--ln);border-radius:4px;background:#fff;margin-bottom:16px}
+.keys{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.keys button{height:44px;min-width:44px;padding:0 16px;background:var(--p);border:1px solid var(--ln);border-radius:4px;font-weight:600;cursor:pointer}
+.keys button:hover:not(:disabled){border-color:var(--tx)}
+.keys button:disabled{opacity:.4;cursor:default}
+.keys .sp{margin-left:auto}
+.hint{border-left:3px solid var(--y);padding:8px 16px;margin:0 0 16px}
 </style>
 </head>
 <body>
@@ -144,18 +153,18 @@ aside .brand{margin-bottom:8px}
 </section>
 
 <section id="log">
-  <h2>Log an attempt</h2>
-  <p class="mu cap">Pick the problem you just tried. Time and help change how much a solve counts toward your level.</p>
-  <div class="form">
-    <div class="f w"><label for="problem">Problem</label><select id="problem"></select>
-      <p class="mu"><a id="pl" href="#" target="_blank" rel="noopener">Open on AoPS</a> (problem statements only, no solutions)</p></div>
-    <div class="f"><span class="l">Result</span>
-      <div class="seg"><label><input type="radio" name="solved" value="yes" checked>Solved</label><label><input type="radio" name="solved" value="no">Not solved</label></div></div>
-    <div class="f"><label for="min">Minutes spent</label><input type="number" id="min" min="0" step="1" placeholder="Blank if untimed"></div>
-    <div class="f w"><label for="hints">Help used</label>
-      <select id="hints"><option value="none">None</option><option value="small">Small hint</option><option value="full">Saw the full solution</option></select></div>
-    <div class="w"><button class="btn" id="save" type="button">Save attempt</button></div>
-  </div>
+  <h2>Practice</h2>
+  <p class="mu cap">Pick a problem and press Start. The timer begins when the problem appears and cannot be paused. You get one answer. Hints and solutions are recorded automatically.</p>
+  <div class="f"><label for="problem">Problem</label><select id="problem"></select><a id="pl" href="#" hidden>AoPS</a></div>
+  <div class="next"><button class="btn" id="start" type="button">Start problem</button><span class="clock" id="clock">0:00</span></div>
+  <div id="stage" hidden>
+    <img id="pimg" alt="Problem">
+    <p id="miss" class="mu" hidden></p>
+    <div class="keys" id="keys"></div>
+    <p id="verdict" class="mu"></p>
+    <p id="htxt" class="hint" hidden></p>
+    <p id="stxt" class="hint" hidden></p>
+</div>
 </section>
 
 <section>
@@ -210,7 +219,7 @@ async function auth(create){
   sessionStorage.setItem(SK,k);enter(k);
 }
 function enter(k){KEY="cusp:data:"+k;$("who").textContent="Signed in as "+users()[k].name+". ";$("pw").value="";
-  $("gate").hidden=true;$("app").hidden=false;render();}
+  $("gate").hidden=true;$("app").hidden=false;render();showRun();}
 function signOut(){sessionStorage.removeItem(SK);KEY=null;$("app").hidden=true;$("gate").hidden=false;$("un").focus();}
 
 // ---- AoPS Wiki "Competition ratings": difficulty band by problem number, per exam (scale 1-10) ----
@@ -303,7 +312,7 @@ function render(){
 
   const nx=$("next");nx.innerHTML="";
   if(next)nx.append(h("p",{},h("strong",{},"Up next: "+label(next)+", AoPS "+next.r.toFixed(1)),h("br"),h("span",{class:"mu"},"The untried problem closest to your level.")),
-    h("button",{class:"btn",type:"button",onclick:()=>{S.value=next.id;render();popup(next)}},"Open on AoPS"));
+    h("button",{class:"btn",type:"button",onclick:()=>{S.value=next.id;render();$("log").scrollIntoView();startRun()}},"Start problem"));
   else nx.append(h("p",{},"You have attempted all "+problems.length+" problems in the list."));
 
   S.innerHTML="";
@@ -325,11 +334,6 @@ function render(){
       h("button",{class:"lnk d",type:"button",onclick:()=>del(i)},"Delete")));}
 }
 
-function save(){const p=byId[$("problem").value];if(!p)return;
-  const m=Math.max(0,Number($("min").value)||0),a=load(),
-    e={id:p.id,solved:document.querySelector("input[name=solved]:checked").value==="yes",minutes:m,hints:$("hints").value,time:new Date().toISOString()};
-  a.push(e);if(!store(a))return;$("min").value="";render();
-  toast("Saved: "+label(p)+", "+(e.solved?"solved":"not solved")+(m?" in "+m+" min":"")+".",()=>{const b=load();b.pop();store(b);render();});}
 function del(i){const a=load(),[x]=a.splice(i,1);store(a);render();
   toast("Deleted "+(byId[x.id]?label(byId[x.id]):x.id)+".",()=>{const b=load();b.splice(i,0,x);store(b);render();});}
 function clearAll(){const a=load();if(!a.length)return;store([]);render();
@@ -344,7 +348,37 @@ function exportCsv(){const a=load();if(!a.length)return;
   document.body.append(l);l.click();l.remove();URL.revokeObjectURL(url);
   toast("Exported "+a.length+" attempt"+(a.length===1?"":"s")+" to CSV.");}
 
-$("save").addEventListener("click",save);
+const RK=()=>KEY+":run", run=()=>{try{return JSON.parse(localStorage.getItem(RK()))}catch(e){return null}};
+const setRun=r=>r?localStorage.setItem(RK(),JSON.stringify(r)):localStorage.removeItem(RK());
+let tick=null;
+const img=id=>"problems/"+id+".png";
+function lock(on){document.querySelectorAll("#keys button").forEach(b=>b.disabled=on);}
+function runClock(t0){clearInterval(tick);const f=()=>{const s=Math.floor((Date.now()-t0)/1000);$("clock").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};f();tick=setInterval(f,500);}
+function showProblem(r){const m=$("miss"),pi=$("pimg");m.hidden=true;pi.hidden=false;
+  pi.onerror=()=>{pi.hidden=true;m.hidden=false;m.textContent="";m.append("Problem image not available. ",h("a",{href:byId[r.id].url,target:"_blank",rel:"noopener"},"Open it on AoPS"),". The timer keeps running.");};
+  pi.src=img(r.id);}
+function showHint(r){const t=$("htxt"),x=byId[r.id].hint;t.hidden=!r.hint;t.textContent=r.hint?(x||"No hint written for this problem yet."):"";}
+function startRun(){const p=byId[$("problem").value];if(!p||run())return;
+  if(!p.answer){toast("This problem has no answer key yet.");return;}
+  setRun({id:p.id,t0:Date.now(),hint:false});showRun();}
+function showRun(){const r=run();$("start").disabled=$("problem").disabled=!!r;
+  if(!r){clearInterval(tick);return;}
+  $("problem").value=r.id;$("stage").hidden=false;$("verdict").textContent="";$("stxt").hidden=true;
+  showProblem(r);showHint(r);lock(false);$("kh").disabled=r.hint;runClock(r.t0);}
+function hint(){const r=run();if(!r||r.hint)return;r.hint=true;setRun(r);showHint(r);$("kh").disabled=true;}
+function finish(solved,choice,kind){const r=run();if(!r)return;const p=byId[r.id],secs=(Date.now()-r.t0)/1000,a=load(),
+  mins=Math.max(.1,Math.round(secs/6)/10);
+  a.push({id:r.id,solved,minutes:mins,hints:kind==="sol"?"full":r.hint?"small":"none",choice:choice||null,time:new Date().toISOString()});
+  if(!store(a))return;setRun(null);clearInterval(tick);lock(true);$("start").disabled=$("problem").disabled=false;
+  $("stxt").textContent=p.solution||"No solution written for this problem yet.";$("stxt").hidden=false;
+  $("verdict").textContent=kind==="sol"?"Solution shown. Counted as not solved.":solved?"Correct. The answer is "+p.answer+".":"Incorrect. You chose "+choice+"; the answer is "+p.answer+".";
+  render();toast("Saved: "+label(p)+", "+(solved?"solved":"not solved")+" in "+mins+" min.");}
+function answer(l){const r=run();if(r&&confirm("Submit "+l+"? You only get one answer."))finish(l===byId[r.id].answer,l,"ans");}
+function solution(){if(run()&&confirm("Show the solution? This ends the problem and counts it as not solved."))finish(false,null,"sol");}
+const KS=$("keys");
+["A","B","C","D","E"].forEach(l=>KS.append(h("button",{type:"button",onclick:()=>answer(l)},l)));
+KS.append(h("button",{type:"button",class:"sp",id:"kh",onclick:hint},"Hint"),h("button",{type:"button",id:"ks",onclick:solution},"Solution"));
+$("start").addEventListener("click",startRun);
 $("exp").addEventListener("click",exportCsv);
 $("clr").addEventListener("click",clearAll);
 $("problem").addEventListener("change",render);
@@ -354,7 +388,7 @@ $("mk").addEventListener("click",()=>auth(true));
 $("out").addEventListener("click",signOut);
 
 buildRuler();
-fetch("problems.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+fetch("problems.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
   problems=d;problems.forEach(p=>{p.r=aops(p);});byId=Object.fromEntries(problems.map(p=>[p.id,p]));
   const s=sessionStorage.getItem(SK);
   if(s&&users()[s])enter(s);else $("gate").hidden=false;
