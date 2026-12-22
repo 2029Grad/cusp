@@ -45,3 +45,7 @@ Wasn't able to do it on Nov 14 so moved it to Nov 26
 # Dec 21, 2026
 **What I did:** Changed the entire way in which questions are displayed. Added all the screenshots for the 25 problems and made hints and solutions for 5 of them. The way you answer is now through a button and it times you instead of asking for the time. There are some bugs however regarding where the program gets the hints and solutions from.
 **Next:**Add the hints and solutions for the remaining 20 problems and put in the other feedback. Fix the bug and make the program take the hints and solutions directly from content.py instead of having to manually put it into problems.json.
+
+# Dec 22, 2026
+**What I did:** Fixed the content.py bug. Instead of reading from problems.json, it reads from content.json. Updated index.html and make_problems.py to reflect this. Added 16 more problems with their hints and solutions. Only 4 left.
+**Next:**Add the hints and solutions for the remaining 4 problems. Work on the remaining peer feedback.

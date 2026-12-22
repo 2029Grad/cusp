@@ -24,86 +24,86 @@
   "hint": "40% less than the whole-milk amount means the 2% is 60% of it. Call the whole-milk percentage w and write that as an equation.",
   "solution": "Let w be the fat percentage of whole milk. Milk that has 40% less fat has 60% of w, so 0.6w = 2. Then w = 2/0.6 = 10/3, choice C."
  },
- "2009-12A-22": {
-  "answer": "E",
-  "hint": "",
-  "solution": ""
- },
- "2012-10A-2": {
-  "answer": "E",
-  "hint": "",
-  "solution": ""
- },
- "2015-10B-11": {
-  "answer": "B",
-  "hint": "",
-  "solution": ""
- },
- "2016-10A-21": {
-  "answer": "D",
-  "hint": "",
-  "solution": ""
- },
- "2017-12A-17": {
-  "answer": "D",
-  "hint": "",
-  "solution": ""
- },
- "2018-10A-3": {
-  "answer": "E",
-  "hint": "",
-  "solution": ""
- },
- "2018-10B-4": {
-  "answer": "B",
-  "hint": "",
-  "solution": ""
- },
- "2019-12A-13": {
-  "answer": "E",
-  "hint": "",
-  "solution": ""
- },
- "2019-12B-10": {
-  "answer": "E",
-  "hint": "",
-  "solution": ""
- },
- "2020-10B-12": {
-  "answer": "D",
-  "hint": "",
-  "solution": ""
- },
- "2020-12B-20": {
-  "answer": "D",
-  "hint": "",
-  "solution": ""
- },
- "2021-10A-8": {
-  "answer": "E",
-  "hint": "",
-  "solution": ""
- },
- "2021-12A-24": {
-  "answer": "D",
-  "hint": "",
-  "solution": ""
- },
- "2021-12B-9": {
-  "answer": "D",
-  "hint": "",
-  "solution": ""
- },
- "2021Fall-12A-5": {
-  "answer": "B",
-  "hint": "",
-  "solution": ""
- },
- "2024-10B-14": {
-  "answer": "B",
-  "hint": "",
-  "solution": ""
- },
+"2009-12A-22": {
+    "answer": "E",
+    "hint": "The middle plane passes through the midpoints of six edges. Look at one face: two of those midpoints are the midpoints of two sides of an equilateral triangle. How long is the segment joining them?",
+    "solution": "The plane halfway between the two opposite faces cuts through the midpoints of six edges. Each side of the cross-section joins the midpoints of two sides of an equilateral triangle face of side 1, so it has length 1/2 by the midsegment theorem, and the cross-section is a regular hexagon with side 1/2. Its area is 6 * (sqrt(3)/4) * (1/2)^2 = 3*sqrt(3)/8. So a = 3, b = 3, c = 8, and a + b + c = 14, choice E."
+  },
+  "2012-10A-2": {
+    "answer": "E",
+    "hint": "Cutting a square into two congruent rectangles means cutting parallel to one side through its middle. Which side gets halved?",
+    "solution": "To get two congruent rectangles, cut parallel to one side through its midpoint. One dimension stays 8 and the other becomes 8/2 = 4, so each rectangle is 4 by 8, choice E."
+  },
+  "2015-10B-11": {
+    "answer": "B",
+    "hint": "List the digits you are allowed to use (the prime digits). Count how many one-digit and two-digit numbers you can build, then count which of them are prime.",
+    "solution": "Every digit must be 2, 3, 5, or 7. That gives 4 one-digit numbers and 4 * 4 = 16 two-digit numbers, 20 in total. All four one-digit numbers are prime, and the two-digit primes in the list are 23, 37, 53, and 73, so 8 of the 20 numbers are prime. The probability is 8/20 = 2/5, choice B."
+  },
+  "2016-10A-21": {
+    "answer": "D",
+    "hint": "Put the line l on the x-axis. For two circles that are externally tangent and both tangent to the line, the tangent points on the line are 2*sqrt(r*s) apart. Use that to write coordinates for P, Q, and R.",
+    "solution": "Put l on the x-axis. Two externally tangent circles with radii r and s have centers r + s apart and heights differing by |r - s|, so their tangent points on l are sqrt((r+s)^2 - (r-s)^2) = 2*sqrt(r*s) apart. So P'Q' = 2*sqrt(2) and Q'R' = 2*sqrt(6). Take P = (0, 1), Q = (2*sqrt(2), 2), and R = (2*sqrt(2) + 2*sqrt(6), 3). The area is half the absolute value of 0*(2 - 3) + 2*sqrt(2)*(3 - 1) + (2*sqrt(2) + 2*sqrt(6))*(1 - 2) = 4*sqrt(2) - 2*sqrt(2) - 2*sqrt(6) = 2*sqrt(2) - 2*sqrt(6). So the area is sqrt(6) - sqrt(2), choice D."
+  },
+  "2017-12A-17": {
+    "answer": "D",
+    "hint": "Every solution of z^24 = 1 has absolute value 1. If z^6 is also real, what two values can it take?",
+    "solution": "Since z^24 = 1, |z| = 1, so z^6 has absolute value 1. A real number with absolute value 1 is 1 or -1. The equation z^6 = 1 has 6 solutions and z^6 = -1 has 6 solutions, and all 12 satisfy z^24 = 1. So the answer is 12, choice D."
+  },
+  "2018-10A-3": {
+    "answer": "E",
+    "hint": "Divide 10! by the number of seconds in one day to find how many days that is, then count forward from January 1.",
+    "solution": "10! = 3,628,800 seconds. A day has 24 * 60 * 60 = 86,400 seconds, and 3,628,800 / 86,400 = 42, so the unit expires exactly 42 days after noon on January 1. January has 31 days, so 31 days later is February 1, and 11 more days is February 12, choice E."
+  },
+  "2018-10B-4": {
+    "answer": "B",
+    "hint": "Each area appears twice, so there are only three different faces: XY, YZ, and XZ. Multiply the three areas together to get XYZ, then divide to find each side.",
+    "solution": "The three different faces have areas XY = 24, YZ = 48, and XZ = 72. Multiplying them gives (XYZ)^2 = 24 * 48 * 72 = 82,944, so XYZ = 288. Then Z = 288/24 = 12, X = 288/48 = 6, and Y = 288/72 = 4. The sum is 6 + 4 + 12 = 22, choice B."
+  },
+  "2019-12A-13": {
+    "answer": "E",
+    "hint": "Some numbers have no restriction at all because none of their proper divisors are in the list. Color 2 first, then work upward through the numbers that depend on it.",
+    "solution": "The numbers 5 and 7 have no proper divisor in the list, so each can be any of 3 colors: 3 * 3 = 9 ways. For the rest, color 2 in 3 ways. Then 4 must differ from 2 (2 ways) and 8 must differ from both 2 and 4 (1 way), giving 3 * 2 * 1 = 6. Next, 3 can be any color. If 3 matches 2, then 6 has 2 choices; if 3 differs from 2, then 6 has only 1 choice. So 3 and 6 together have 1 * 2 + 2 * 1 = 4 ways. Finally 9 must differ from 3, which gives 2 ways. The total is 9 * 6 * 4 * 2 = 432, choice E."
+  },
+  "2019-12B-10": {
+    "answer": "E",
+    "hint": "She skips exactly 4 of the 17 roads. Every city she passes through must use an even number of its roads, except the start and the end. Use that to figure out which 4 roads she must skip.",
+    "solution": "Paula uses 13 of the 17 roads, so exactly 4 go unused. Every city she passes through uses an even number of its roads, while A and L use an odd number. Checking the cities with 2 or 3 roads forces the unused roads: the road going down from A, the road going up from L, and the top-middle and bottom-middle roads. What is left is a path from A to the first inner city, a loop around the bottom-left square, a road to the second inner city, a loop around the top-right square, and a path to L. She must do each loop before moving on, and she can go around each one in either direction, so there are 2 * 2 = 4 routes, choice E."
+  },
+  "2020-10B-12": {
+    "answer": "D",
+    "hint": "Write 1/20^20 as a fraction with a power of 10 in the denominator by using 20^20 = 2^40 * 5^20. Then estimate the leading digits of the numerator.",
+    "solution": "1/20^20 = 1/(2^40 * 5^20) = 5^20/10^40. Now 5^20 = 10^20/2^20 = 10^20/1,048,576, which is about 9.54 * 10^13. So 1/20^20 is about 9.54 * 10^13 / 10^40 = 9.54 * 10^-27. A number of the form 9.5 * 10^-27 has 26 zeros after the decimal point before the first 9, choice D."
+  },
+  "2020-12B-20": {
+    "answer": "D",
+    "hint": "There are 64 ways to paint one cube. Sort them into types that look the same after rotating, find how many paintings are in each type, and add up (size of type / 64)^2.",
+    "solution": "A cube has 2^6 = 64 colorings. Group them by rotation, using the number of black faces: 0 black: 1 coloring; 1 black: 6; 2 black adjacent: 12; 2 black opposite: 3; 3 black meeting at a corner: 8; 3 black in a band: 12; 4 black (2 white adjacent): 12; 4 black (2 white opposite): 3; 5 black: 6; 6 black: 1. That is 10 types and 64 colorings in all. Two cubes can be rotated to match exactly when they are the same type, so the probability is (1^2 + 6^2 + 12^2 + 3^2 + 8^2 + 12^2 + 12^2 + 3^2 + 6^2 + 1^2)/64^2 = 588/4096 = 147/1024, choice D."
+  },
+  "2021-10A-8": {
+    "answer": "E",
+    "hint": "Call the two-digit number ab by the name N. Write the student's 1.ab and the correct repeating 1.abab... as fractions with N in them, then subtract.",
+    "solution": "Let N be the two-digit number ab. The student used 1 + N/100, but the correct value is 1 + N/99. The correct answer minus the student's answer is 66 * (N/99 - N/100) = 66 * N/9900 = N/150. Setting N/150 = 0.5 gives N = 75. Check: 66 * 1.75 = 115.5 and 66 * 1.757575... = 116, which differ by 0.5. Choice E."
+  },
+  "2021-12A-24": {
+    "answer": "D",
+    "hint": "Circle Omega passes through P, Q, and R, and angle QPR is 60 degrees. Use QR = 2r sin(60) to find Omega's radius. Then find how far each circle's center is from the chord QR.",
+    "solution": "Omega is the circumcircle of triangle PQR, so QR = 2r sin(60), which gives 3*sqrt(3) = r*sqrt(3) and r = 3. Let O be the center of the semicircle (radius 7) and C the center of Omega. The chord QR is perpendicular to OC, and the distance from O to QR is sqrt(49 - 27/4) = 13/2, while the distance from C to QR is sqrt(9 - 27/4) = 3/2. So OC = 13/2 + 3/2 = 8 or 13/2 - 3/2 = 5. If P = (p, 0), then C = (p, 3) and OC^2 = p^2 + 9, so p^2 = 55 or 16. Since P must lie on AB, |p| <= 7, so p = 4 with OC = 5. The line QR is the set of points X with X . (4/5, 3/5) = 13/2, and the distance from P = (4, 0) to it is 13/2 - 16/5 = 33/10. So the area is (1/2) * 3*sqrt(3) * 33/10 = 99*sqrt(3)/20, and a + b + c = 99 + 3 + 20 = 122, choice D."
+  },
+  "2021-12B-9": {
+    "answer": "D",
+    "hint": "Use 1/log_b(a) = log_a(b) to flip each denominator. Then let x = log_2(5) and write every logarithm in terms of x.",
+    "solution": "Since 1/log_40(2) = log_2(40) and 1/log_20(2) = log_2(20), the expression is log_2(80) * log_2(40) - log_2(160) * log_2(20). Let x = log_2(5). Then log_2(80) = 4 + x, log_2(40) = 3 + x, log_2(160) = 5 + x, and log_2(20) = 2 + x. So the value is (4 + x)(3 + x) - (5 + x)(2 + x) = (x^2 + 7x + 12) - (x^2 + 7x + 10) = 2, choice D."
+  },
+  "2021Fall-12A-5": {
+    "answer": "B",
+    "hint": "The 41st pole is 40 gaps away from the first pole, not 41. Find the length of one gap first, then each animal's step.",
+    "solution": "The 41st pole is 40 gaps from the first pole, so each gap is 5280/40 = 132 feet. Elmer's stride is 132/44 = 3 feet and Oscar's leap is 132/12 = 11 feet. Oscar's leap is 11 - 3 = 8 feet longer, choice B."
+  },
+  "2024-10B-14": {
+    "answer": "B",
+    "hint": "Rewrite the target's condition as a range for x^2 + y^2, which describes a ring. Compare the ring's outer circle to the dartboard's diamond: does the ring stay inside it?",
+    "solution": "The dartboard |x| + |y| <= 8 is a diamond with vertices (+-8, 0) and (0, +-8), so its area is 2 * 8^2 = 128. The target condition (x^2 + y^2 - 25)^2 <= 49 means |x^2 + y^2 - 25| <= 7, so 18 <= x^2 + y^2 <= 32, a ring with radii sqrt(18) and sqrt(32). The sides of the diamond are sqrt(32) = 8/sqrt(2) away from the origin, so the outer circle just touches the diamond and the whole ring lies inside it. The ring's area is pi * (32 - 18) = 14*pi, so the probability is 14*pi/128 = (7/64) * pi. Then m + n = 7 + 64 = 71, choice B."
+  },
  "2025-10A-18": {
   "answer": "B",
   "hint": "",
