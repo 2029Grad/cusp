@@ -49,3 +49,7 @@ Wasn't able to do it on Nov 14 so moved it to Nov 26
 # Dec 22, 2026
 **What I did:** Fixed the content.py bug. Instead of reading from problems.json, it reads from content.json. Updated index.html and make_problems.py to reflect this. Added 16 more problems with their hints and solutions. Only 4 left.
 **Next:**Add the hints and solutions for the remaining 4 problems. Work on the remaining peer feedback.
+
+# Dec 22, 2026 (Part 2)
+**What I did:**Finished the hints and solutions for all 25 problems in content.json. Updated the README.
+**Next:**Work on the remaining peer feedback.

@@ -104,24 +104,24 @@
     "hint": "Rewrite the target's condition as a range for x^2 + y^2, which describes a ring. Compare the ring's outer circle to the dartboard's diamond: does the ring stay inside it?",
     "solution": "The dartboard |x| + |y| <= 8 is a diamond with vertices (+-8, 0) and (0, +-8), so its area is 2 * 8^2 = 128. The target condition (x^2 + y^2 - 25)^2 <= 49 means |x^2 + y^2 - 25| <= 7, so 18 <= x^2 + y^2 <= 32, a ring with radii sqrt(18) and sqrt(32). The sides of the diamond are sqrt(32) = 8/sqrt(2) away from the origin, so the outer circle just touches the diamond and the whole ring lies inside it. The ring's area is pi * (32 - 18) = 14*pi, so the probability is 14*pi/128 = (7/64) * pi. Then m + n = 7 + 64 = 71, choice B."
   },
- "2025-10A-18": {
-  "answer": "B",
-  "hint": "",
-  "solution": ""
- },
- "2025-12A-16": {
-  "answer": "D",
-  "hint": "",
-  "solution": ""
- },
- "2025-12A-19": {
-  "answer": "E",
-  "hint": "",
-  "solution": ""
- },
- "2025-12B-15": {
-  "answer": "D",
-  "hint": "",
-  "solution": ""
- }
+   "2025-10A-18": {
+    "answer": "B",
+    "hint": "Each factor is a quadratic. Use the sum and product of its two roots to find the sum of the reciprocals of its roots, then add over all the factors.",
+    "solution": "The harmonic mean of N numbers is N divided by the sum of their reciprocals. Each factor kx^2 - 4x - 3 has discriminant 16 + 12k > 0, so it has two real roots r and s with r + s = 4/k and rs = -3/k. No two factors share a root: subtracting the equations for k and j gives (k - j)x^2 = 0, so x = 0, and 0 is not a root. So there are 2 * 2025 = 4050 real roots. For one factor, 1/r + 1/s = (r + s)/(rs) = (4/k)/(-3/k) = -4/3. Over all 2025 factors the sum of the reciprocals is 2025 * (-4/3) = -2700. The harmonic mean is 4050/(-2700) = -3/2, choice B."
+  },
+  "2025-12A-16": {
+    "answer": "D",
+    "hint": "Let D be the foot of the altitude from C to AB. Find cos B with the Law of Cosines, use it to get BD, then use the half-angle at B in right triangle BDP.",
+    "solution": "Let D be the foot of the altitude from C to AB, so P lies on line CD. By the Law of Cosines, cos B = (80^2 + 45^2 - 75^2)/(2 * 80 * 45) = 2800/7200 = 7/18. Then BD = BC * cos B = 45 * 7/18 = 35/2. Since BP bisects angle B, angle PBD = B/2, and cos(B/2) = sqrt((1 + 7/18)/2) = sqrt(25/36) = 5/6. In right triangle BDP, BP = BD/cos(B/2) = (35/2)/(5/6) = 21, choice D."
+  },
+  "2025-12A-19": {
+    "answer": "E",
+    "hint": "The polynomial has no x^2 term, so a + b + c = 0. Each pair of terms factors as a^2 b^2 (a + b), and a + b can be rewritten using the sum of the roots.",
+    "solution": "Group the six terms in pairs: the sum is a^2b^2(a + b) + b^2c^2(b + c) + c^2a^2(c + a). The polynomial has no x^2 term, so a + b + c = 0, which means a + b = -c, b + c = -a, and c + a = -b. The sum becomes -a^2b^2c - b^2c^2a - c^2a^2b = -abc(ab + bc + ca). By Vieta's formulas, abc = -1 and ab + bc + ca = k. So the sum is -(-1)(k) = k, choice E."
+  },
+  "2025-12B-15": {
+    "answer": "D",
+    "hint": "The container is a frustum of a square pyramid. At the midline of the trapezoids, the water surface has a side equal to the average of 1 and 3. Compare the volume up to half height with the volume of the whole container.",
+    "solution": "The container is a frustum with square bases of side 1 and 3. Let its height be H. Its volume is (H/3)(1 + 9 + sqrt(9)) = 13H/3. At the midline of the trapezoids the height is H/2 and the water surface has side (1 + 3)/2 = 2, so the water below it is a frustum with base areas 1 and 4 and volume ((H/2)/3)(1 + 4 + 2) = 7H/6. That took 35 minutes, so filling the whole container takes 35 * (13H/3)/(7H/6) = 35 * 26/7 = 130 minutes. The remaining time is 130 - 35 = 95 minutes, choice D."
+  }
 }

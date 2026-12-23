@@ -1,45 +1,59 @@
 # Cusp
 
-A free, open-source practice tracker for AMC and AIME students. Log each AMC 10 or 12 problem you try, and the tool estimates your level on the AoPS difficulty scale from what you solved, how fast, and how much help you used. It then picks the untried problem closest to that level. It runs in your browser: no account, no server, no data collection. All your data stays on your device.
+**Practice at the edge of what you can solve.**
+
+Cusp is a free, open-source practice tool for AMC 10 and 12 students. It times each problem you attempt, grades your answer, and estimates your level on the AoPS difficulty scale from what you solved, how fast, and whether you used a hint. It then picks the untried problem closest to that level. It runs entirely in your browser: no server, no data collection.
 
 **Live site:** https://2029Grad.github.io/cusp/
 
-> **Status: v0, in active development.** The checklist below shows what works today.
+> **Status: v1.** Shared with early users, and their feedback is shaping what comes next.
 
 # Screenshots
 
-![Your level, the problem graph, and the next problem](screenshots/problem.png)
+![Your level, the problem graph, and the next problem](screenshots/level.png)
 
-![Logging an attempt and the problem set](screenshots/log.png)
+![A timed attempt with answer buttons, hint, and solution](screenshots/practice.png)
 
 # Why this exists
 
-Most AMC/AIME prep is "do a past test, check the answers, repeat." That treats every problem as equally useful, but a problem that is far too easy or far too hard teaches you little. This tool estimates your level from your own results and suggests problems near the edge of what you can solve.
+Most AMC prep is "do a past test, check the answers, repeat." That treats every problem as equally useful, but a problem that is far too easy or far too hard teaches you little. Cusp estimates your level from your own results and suggests problems near the edge of what you can solve.
+
+# How it works
+
+1. Cusp shows an **Up next** problem, picked to match your current level.
+2. You press **Start**. The problem appears and a timer begins.
+3. You choose A to E (one answer), or press **Hint** or **Solution** if you need them.
+4. Your level updates, the graph shows how far the attempt moved it, and the next problem is picked.
 
 # Features
 
-- [x] Live page on GitHub Pages
-- [x] Problem set: 25 problems drawn at random from AMC 10A/10B/12A/12B exams, 2002-2025 (IDs and links only)
-- [x] Difficulty from the AoPS Wiki's Competition ratings, by exam and problem number
-- [x] Level estimate on the AoPS scale (Rasch maximum likelihood) using time taken and hints used
-- [x] Graph of every problem by difficulty with your level marked, and a dashed line showing where it was before your last attempt
+- [x] Timed attempts: the app measures your time, you do not type it
+- [x] A to E answer buttons graded against an answer key
+- [x] Hint and Solution buttons, recorded automatically
+- [x] Level estimate on the AoPS difficulty scale (Rasch maximum likelihood)
+- [x] Graph of every problem by difficulty, with your level marked and a dashed line showing where it was before your last attempt
 - [x] "Up next" suggestion that updates after every attempt
 - [x] Checkmarks for solved and missed problems
 - [x] Confirmation when you save, and Undo when you delete
-- [x] Rough learning trend (after 10 attempts)
+- [x] Learning trend after 10 attempts
 - [x] CSV export of your attempts
-- [X] Login features
+- [x] Local accounts, so several people can share one browser
+- [X] Problem images shown in the app
 - [ ] AIME problems
 - [ ] More problems in the pool
 - [ ] Difficulty and scoring constants calibrated from user data
+- [ ] Accounts that sync across devices (needs a server)
 
-# How to use it
+# How a timed attempt works
 
-1. Open the live site and read your starting level (2.5).
-2. Click "Open on AoPS" under "Up next", or pick any problem. The link goes to that test's problem page, which shows problem statements only, with no solutions, in a small window.
-3. Solve it, then log whether you solved it, how many minutes it took (leave it blank if you did not time it), and what help you used.
-4. Your level updates and the next problem is picked. The graph shows how far the last attempt moved your level.
-5. Use Delete to remove an attempt (Undo appears for a few seconds), or Export CSV to download a copy of everything you logged.
+- The problem appears only after you press **Start**, and the problem list is locked until you answer.
+- The timer starts when the problem appears and cannot be paused or reset. It uses the real clock, so closing the tab or refreshing does not stop it, and signing back in resumes the same attempt.
+- You get **one answer**. A to E is graded automatically against the answer key.
+- **Hint** shows a short hint I wrote. Pressing it is recorded as "small hint" and cannot be undone for that attempt.
+- **Solution** shows a short solution I wrote. It ends the attempt and counts as not solved.
+- After you answer, the solution appears so you can review.
+
+Nothing about the result, the time, or the hints is typed in by the user, so none of it can be misreported through the interface. See Limitations for what this does not protect against.
 
 # How the level estimate works
 
@@ -58,62 +72,87 @@ Most AMC/AIME prep is "do a past test, check the answers, repeat." That treats e
 
 `P(solve) = 1 / (1 + exp(-(level - rating)))`
 
-Your level is the value that makes your logged results most likely. A weak prior centered on 2.5 keeps the estimate finite after a single right or wrong answer, and attempts older than two weeks count progressively less (the weight halves every 14 days).
+Your level is the value that makes your results most likely. It starts at 2.5, a weak prior keeps the estimate finite after a single result, and attempts older than two weeks count progressively less (the weight halves every 14 days).
 
 **Scoring.** Each attempt is scored from 0 to 1 instead of right or wrong:
 
-|                     Attempt                     |        Score       |
-|-------------------------------------------------|--------------------|
-|                      Miss                       |          0         |
-| Solved, no hints, at or under the expected time |         1.00       |
-|      Solved, no hints, 2x the expected time     |         0.85       |
-|           Solved, no hints, very slow           |      about 0.70    |
-|             Solved with a small hint            |   the above x 0.5  |
-|      Solved after seeing the full solution      |          0         |
-|             Solved, time left blank             | no time adjustment |
+|                     Attempt                     |           Score           |
+|-------------------------------------------------|---------------------------|
+|                   Wrong answer                  |             0             |
+|                 Solution viewed                 | 0 (counted as not solved) |
+| Correct, no hint, at or under the expected time |            1.00           |
+|      Correct, no hint, 2x the expected time     |            0.85           |
+|           Correct, no hint, very slow           |        about 0.70         |
+|           Correct after using the hint          |      the above x 0.5      |
 
-The expected time is 1.5 minutes per rating point, which gives about 3 minutes on an average AMC 10 problem (75 minutes for 25 problems).
+The expected time is 1.5 minutes per rating point, about 3 minutes on an average AMC 10 problem (75 minutes for 25 problems). Attempts logged before timing existed have no time and get no speed adjustment.
 
-**Up next.** The suggestion is the unattempted problem whose rating is closest to your level.
+**Up next.** The suggestion is the untried problem whose rating is closest to your level.
 
-**The graph.** Each dot is a problem placed by its AoPS rating. Your level is the yellow line, and the shaded band is within half a point of it. When your last attempt moved your level, a dashed line marks where it was before.
+**The graph.** Each dot is a problem placed by its AoPS rating. Your level is the yellow line, and the shaded band is within half a point of it. After an attempt moves your level, a dashed line marks where it was before. Dots near your level swell and brighten. All animation turns off if your system is set to reduce motion.
 
-**Trend.** After 10 attempts, the tool shows your level from the later half of your attempts minus the earlier half. Above +0.3 is labeled improving, below -0.3 dropping, and in between steady.
+**Trend.** After 10 attempts, Cusp compares your level from the later half of your attempts with the earlier half. Above +0.3 is labeled improving, below -0.3 dropping, and in between steady.
 
-# Privacy
+# Accounts and privacy
 
-Your attempts are stored in your browser's local storage on your own device. Nothing is sent anywhere, and there is no account. Clearing your browser data erases your history, so use Export CSV if you want to keep a copy. The CSV has one row per attempt: date, problem ID, test, number, AoPS rating, solved, minutes, and hints.
+Accounts live in your browser on one computer. There is no server and nothing is sent anywhere. Passwords are hashed (PBKDF2 with SHA-256 and a random salt), and each account's attempts are stored under its own key. Closing the tab signs you out.
+
+This separates people who share a computer. It is **not** real security: the attempts are stored unencrypted in the browser, anyone with access to that browser can read them, accounts do not sync to other browsers or devices, and a forgotten password cannot be recovered. Sign-in needs `https` or `localhost`. Use Export CSV to keep a copy of your data. The CSV has one row per attempt: date, problem ID, test, number, AoPS rating, solved, minutes, and hints.
 
 # About the problem data
 
-This repo stores only problem IDs (for example `2005-12B-1`) and links to the Art of Problem Solving wiki. Difficulty is computed in the app from the AoPS Wiki's published ratings. The repo does not reproduce problem text, which is copyrighted by the Mathematical Association of America. Problem statements live on the AoPS wiki.
+- `problems.json` holds the 25 problems: IDs, test names, numbers, and links to the Art of Problem Solving wiki.
+- `content.json` holds the answer letter for each problem, plus a hint and a short solution that I wrote in my own words. Answer letters are facts, checked against the AoPS answer keys.
+- Problem statements and images are shown.
 
 # Limitations
 
-- AoPS says its ratings are estimates and averages that can be off by up to 2 levels for individual problems. These ratings are by position in the test, not measured for each problem.
-- The bands overlap, so a later problem can have a lower rating than an earlier one (for example, AMC 10 #10 is rated 2.0 and #11 is rated 1.5).
-- Treating one AoPS rating point as one step of the model's scale is an assumption, not a fitted value.
-- The pool is 25 problems, so you can run out. Not every exam is included.
+- **The data lives on the user's computer.** The interface does not let you misreport time, hints, or results, but someone who edits their browser storage, or looks a problem up elsewhere while the timer runs, can still cheat. Fully tamper-proof timing and grading would need a server, which would also mean storing other students' data.
+- AoPS says its ratings are estimates that can be off by up to 2 levels for individual problems. These ratings come from position in the test, not from measurements of each problem.
+- The bands overlap, so a later problem can have a lower rating than an earlier one (AMC 10 #10 is rated 2.0, and #11 is rated 1.5).
+- Treating one rating point as one step of the model's scale is an assumption, not a fitted value.
+- The pool is 25 problems, so you can run out.
 - The scoring constants (expected time, the slow-solve discount, hint credit, the 14-day half-life) are assumptions, not fitted values.
-- Time is a noisy signal: a fast solve can be recall, and a slow one can be an interruption.
-- The learning trend is very rough below about 20 attempts.
+- A fast solve can be recall, and a slow one can be an interruption, so time is a noisy signal.
+- The trend is very rough below about 20 attempts.
 - AMC 10 and 12 share some problems, so you may occasionally see the same problem twice.
-- Your history lives in one browser on one device and does not sync. Export CSV to back it up.
-- Per-problem difficulty ratings from real attempts exist elsewhere, but I could not find a public source I can use, so this tool does not use them.
+- Data does not sync between browsers or devices.
 
-# Project files
+## Run it locally
 
-|        File        |                        Purpose                        |
-|--------------------|-------------------------------------------------------|
-|    `index.html`    |                        The app                        |
-|   `problems.json`  | The 25 problems: IDs, test names, numbers, and links  |
-| `make_problems.py` |   Generates `problems.json` (random draw, seed 2026)  |
-|   `screenshots/`   |               Images used in this README              |
-|   `BUILD_LOG.md`   |    Dated log of design decisions and what I learned   |
+```
+py -m http.server 8000
+```
 
-# Feedback
+Then open `http://localhost:8000`. Opening `index.html` by double-clicking will not work, because the page loads its data files.
 
-Found a bug or have an idea? Open an issue on this repo.
+To add or change answers, hints, and solutions, edit `content.json` and refresh. Run `py check_content.py` to catch typos. It reports any problem missing an answer, a hint, or a solution, and points to the line of any JSON syntax error.
+
+To choose a different random set of 25 problems, change the seed in `make_problems.py`, run `py make_problems.py`, and update `content.json` to match the new IDs.
+
+## Project files
+
+|        File        |                           Purpose                           |
+|--------------------|-------------------------------------------------------------|
+|    `index.html`    |                           The app                           |
+|   `problems.json`  |      The 25 problems: IDs, test names, numbers, links       |
+|   `content.json`   |             Answer letters, hints, and solutions            |
+| `make_problems.py` |      Generates `problems.json` (random draw, seed 2026)     |
+| `check_content.py` | Checks `content.json` for missing entries and syntax errors |
+|   `screenshots/`   |                 Images used in this README                  |
+|   `BUILD_LOG.md`   |      Dated log of design decisions and what I learned       |
+
+# Feedback so far
+
+Early users asked for the app to time attempts itself, to show problems inside the app, to give answer buttons with a hint and a solution, and to make misreporting impossible. The timer, the buttons, and automatic hint and result recording are built. Showing problems in the app is waiting on permission, and the limits of tamper-proofing are described above. Found a bug or have an idea? Open an issue on this repo.
+
+# Related research
+
+Cusp is the practice tool behind a research project on how one learner can find out whether AI helps them learn, using as few problems as possible: [n-of-1-ai-learning](https://github.com/2029Grad/n-of-1-ai-learning). It shares the same Rasch skill estimator.
+
+# Disclaimer
+
+Cusp is an independent project. It is not affiliated with or endorsed by the Mathematical Association of America. AMC is a registered trademark of the Mathematical Association of America.
 
 # Author
 
